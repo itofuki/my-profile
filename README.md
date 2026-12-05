@@ -40,10 +40,33 @@ docker compose up -d
 
 ```bash
 npm run db:migrate
+npm run db:seed   # サンプルデータを投入（何度実行しても同じ状態になる）
 npm run dev
 ```
 
-http://localhost:3000 を開きます。プロフィールの内容は `lib/profile.ts` で編集します。
+http://localhost:3000 を開きます。表示内容はすべて DB から取得しています。初期データは `prisma/seed.ts` で編集します。
+
+## DB 設計
+
+テーブル名・カラム名は snake_case です。整合性はアプリではなく DB の制約で守ります。
+
+| テーブル                    | 内容                         | 主な制約                                                                                |
+| --------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| `profile`                   | プロフィール                 | `CHECK (id = 1)` で 1 行だけに制限                                                      |
+| `social_link`               | リンク                       | URL のスキームを `http(s)://` と `mailto:` に限定                                       |
+| `skill_category` / `skill`  | スキル                       | `UNIQUE (lower(name))` で大文字・小文字違いの重複を禁止。使われているカテゴリは削除不可 |
+| `project` / `project_skill` | 制作物と使用スキル（多対多） | 期間の前後関係、slug の形式。制作物の削除で紐付けも削除、使用中のスキルは削除不可       |
+| `career`                    | 学歴・職歴                   | 期間の前後関係。学歴同士は期間が重ならない（`btree_gist` による排他制約）               |
+
+Prisma のスキーマで表現できない制約（CHECK、式インデックス、排他制約）は、マイグレーション SQL に直接書いています。
+
+### DB の制約のテスト
+
+```bash
+npm run test:db
+```
+
+`.env` の `DATABASE_URL` の DB に対して、不正なデータが制約で拒否されることを SQL で確かめます。各テストはトランザクション内で実行して最後にロールバックするので、データは残りません。
 
 ## npm scripts
 
@@ -54,9 +77,11 @@ http://localhost:3000 を開きます。プロフィールの内容は `lib/prof
 | `npm run lint`                    | ESLint                                 |
 | `npm run typecheck`               | 型チェック                             |
 | `npm run format` / `format:check` | Prettier で整形 / 確認                 |
-| `npm test`                        | Vitest                                 |
+| `npm test`                        | 単体テスト（DB 不要）                  |
+| `npm run test:db`                 | DB の制約のテスト（DB が必要）         |
 | `npm run db:migrate`              | マイグレーションを作成・適用（開発用） |
 | `npm run db:deploy`               | マイグレーションを適用（本番用）       |
+| `npm run db:seed`                 | 初期データを投入                       |
 | `npm run db:studio`               | Prisma Studio                          |
 
 ## ディレクトリ構成
@@ -64,7 +89,9 @@ http://localhost:3000 を開きます。プロフィールの内容は `lib/prof
 ```
 app/              画面（App Router）
 app/generated/    Prisma Client（自動生成・git 管理外）
-lib/prisma.ts     PrismaClient（サーバー側でのみ使う）
-lib/profile.ts    プロフィールの表示内容
-prisma/           スキーマとマイグレーション
+lib/db.ts         PrismaClient を作る関数（seed などのスクリプト用）
+lib/prisma.ts     アプリ用の PrismaClient（サーバー側でのみ使う）
+lib/queries/      画面ごとのデータ取得
+prisma/           スキーマ、マイグレーション、seed
+tests/db/         DB の制約のテスト
 ```

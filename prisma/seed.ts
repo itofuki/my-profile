@@ -90,75 +90,84 @@ const careers = [
 ] as const;
 
 async function main() {
-  await prisma.$transaction(async (tx) => {
-    // 外部キーの依存関係の順に削除する
-    await tx.projectSkill.deleteMany();
-    await tx.project.deleteMany();
-    await tx.skill.deleteMany();
-    await tx.skillCategory.deleteMany();
-    await tx.highlight.deleteMany();
-    await tx.socialLink.deleteMany();
-    await tx.career.deleteMany();
-    await tx.profile.deleteMany();
+  await prisma.$transaction(
+    async (tx) => {
+      // 外部キーの依存関係の順に削除する
+      await tx.projectSkill.deleteMany();
+      await tx.project.deleteMany();
+      await tx.skill.deleteMany();
+      await tx.skillCategory.deleteMany();
+      await tx.highlight.deleteMany();
+      await tx.socialLink.deleteMany();
+      await tx.career.deleteMany();
+      await tx.profile.deleteMany();
 
-    await tx.profile.create({
-      data: {
-        name: "伊東颯紀",
-        headline: "データベースに強い Web エンジニア志望",
-        summary: "ここに自己紹介を書きます。",
-        location: "東京都",
-      },
-    });
-
-    await tx.highlight.createMany({
-      data: highlights.map((highlight, i) => ({ ...highlight, sortOrder: i })),
-    });
-
-    await tx.socialLink.createMany({
-      data: [
-        { label: "GitHub", url: "https://github.com/itofuki", sortOrder: 1 },
-      ],
-    });
-
-    // スキル名 → id の対応表（制作物との紐付けに使う）
-    const skillIds = new Map<string, number>();
-    for (const [i, category] of skillCategories.entries()) {
-      const created = await tx.skillCategory.create({
+      await tx.profile.create({
         data: {
-          name: category.name,
-          sortOrder: i,
-          skills: {
-            create: category.skills.map((skill, j) => ({
-              ...skill,
-              sortOrder: j,
-            })),
-          },
-        },
-        include: { skills: true },
-      });
-      for (const skill of created.skills) skillIds.set(skill.name, skill.id);
-    }
-
-    for (const [i, { skills, ...project }] of projects.entries()) {
-      await tx.project.create({
-        data: {
-          ...project,
-          sortOrder: i,
-          skills: {
-            create: skills.map((name) => {
-              const skillId = skillIds.get(name);
-              if (skillId === undefined) {
-                throw new Error(`未登録のスキルです: ${name}`);
-              }
-              return { skillId };
-            }),
-          },
+          name: "伊東颯紀",
+          headline: "データベースに強い Web エンジニア志望",
+          summary: "ここに自己紹介を書きます。",
+          location: "東京都",
         },
       });
-    }
 
-    await tx.career.createMany({ data: [...careers] });
-  });
+      await tx.highlight.createMany({
+        data: highlights.map((highlight, i) => ({
+          ...highlight,
+          sortOrder: i,
+        })),
+      });
+
+      await tx.socialLink.createMany({
+        data: [
+          { label: "GitHub", url: "https://github.com/itofuki", sortOrder: 1 },
+        ],
+      });
+
+      // スキル名 → id の対応表（制作物との紐付けに使う）
+      const skillIds = new Map<string, number>();
+      for (const [i, category] of skillCategories.entries()) {
+        const created = await tx.skillCategory.create({
+          data: {
+            name: category.name,
+            sortOrder: i,
+            skills: {
+              create: category.skills.map((skill, j) => ({
+                ...skill,
+                sortOrder: j,
+              })),
+            },
+          },
+          include: { skills: true },
+        });
+        for (const skill of created.skills) skillIds.set(skill.name, skill.id);
+      }
+
+      for (const [i, { skills, ...project }] of projects.entries()) {
+        await tx.project.create({
+          data: {
+            ...project,
+            sortOrder: i,
+            skills: {
+              create: skills.map((name) => {
+                const skillId = skillIds.get(name);
+                if (skillId === undefined) {
+                  throw new Error(`未登録のスキルです: ${name}`);
+                }
+                return { skillId };
+              }),
+            },
+          },
+        });
+      }
+
+      await tx.career.createMany({ data: [...careers] });
+    },
+    {
+      // 既定の 5 秒では、DB が遠い環境（手元から本番 DB など）で足りないことがあるため延ばす
+      timeout: 30_000,
+    },
+  );
 }
 
 main()

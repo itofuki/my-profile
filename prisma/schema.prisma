@@ -31,6 +31,22 @@ model Profile {
   @@map("profile")
 }
 
+/// トップページの「強み」。主張と、その根拠へのリンクを組にする。
+/// CHECK: link_label と link_url は両方あるか、両方ないか（片方だけは不可）
+/// CHECK: link_url は http(s):// で始まる
+model Highlight {
+  id        Int      @id @default(autoincrement())
+  title     String
+  body      String
+  linkLabel String?  @map("link_label")
+  linkUrl   String?  @map("link_url")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("highlight")
+}
+
 /// GitHub や連絡先などのリンク。
 /// CHECK: url は http(s):// または mailto: で始まる
 model SocialLink {

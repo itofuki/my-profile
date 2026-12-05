@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# my-profile
 
-## Getting Started
+Next.js（App Router）+ Prisma + PostgreSQL で作るプロフィールサイト。
 
-First, run the development server:
+| 項目           | 内容                                          |
+| -------------- | --------------------------------------------- |
+| フレームワーク | Next.js 16 / React 19 / TypeScript            |
+| スタイル       | Tailwind CSS v4                               |
+| DB             | PostgreSQL + Prisma 7（`@prisma/adapter-pg`） |
+| テスト         | Vitest                                        |
+
+## 必要なもの
+
+- Node.js 22 以上（`.nvmrc` 参照）
+- PostgreSQL（Docker またはローカルにインストールしたもの）
+
+## セットアップ
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # postinstall で Prisma Client も生成される
+cp .env.example .env # DATABASE_URL などを書き換える
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### DB を用意する
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Docker を使う場合**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker compose up -d
+```
 
-## Learn More
+`.env` の `POSTGRES_PASSWORD` と `DATABASE_URL` のパスワードを揃えてください。
+ローカルの PostgreSQL が 5432 番を使っている場合は、`DB_PORT=5433 docker compose up -d` のようにポートを変え、`DATABASE_URL` も合わせます。
 
-To learn more about Next.js, take a look at the following resources:
+**ローカルの PostgreSQL を使う場合**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+[prisma/sql/README.md](prisma/sql/README.md) を参照してください。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### マイグレーションと起動
 
-## Deploy on Vercel
+```bash
+npm run db:migrate
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+http://localhost:3000 を開きます。プロフィールの内容は `lib/profile.ts` で編集します。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## npm scripts
+
+| コマンド                          | 内容                                   |
+| --------------------------------- | -------------------------------------- |
+| `npm run dev`                     | 開発サーバーを起動                     |
+| `npm run build` / `start`         | 本番ビルド / 起動                      |
+| `npm run lint`                    | ESLint                                 |
+| `npm run typecheck`               | 型チェック                             |
+| `npm run format` / `format:check` | Prettier で整形 / 確認                 |
+| `npm test`                        | Vitest                                 |
+| `npm run db:migrate`              | マイグレーションを作成・適用（開発用） |
+| `npm run db:deploy`               | マイグレーションを適用（本番用）       |
+| `npm run db:studio`               | Prisma Studio                          |
+
+## ディレクトリ構成
+
+```
+app/              画面（App Router）
+app/generated/    Prisma Client（自動生成・git 管理外）
+lib/prisma.ts     PrismaClient（サーバー側でのみ使う）
+lib/profile.ts    プロフィールの表示内容
+prisma/           スキーマとマイグレーション
+```

@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/app/generated/prisma/client";
+import { withVerifyFullSsl } from "@/lib/connection-string";
 
 /**
  * PrismaClient を作る。
@@ -12,5 +13,9 @@ export const createPrismaClient = (
   if (!connectionString) {
     throw new Error("DATABASE_URL が設定されていません");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString: withVerifyFullSsl(connectionString),
+    }),
+  });
 };

@@ -1,5 +1,11 @@
 // Prisma schema
 // https://pris.ly/d/prisma-schema
+//
+// 方針
+// - テーブル名・カラム名は PostgreSQL の慣習に合わせて snake_case（@@map / @map）
+// - 整合性はアプリではなく DB の制約で守る
+// - Prisma で表現できない制約（CHECK、式インデックス、排他制約）は
+//   マイグレーション SQL に直接書き、ここにはコメントで明記する
 
 generator client {
   provider = "prisma-client"
@@ -11,23 +17,128 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+/// サイトの持ち主のプロフィール。1 行だけのテーブル。
+/// CHECK (id = 1) で 2 行目を作れないようにしている。
+model Profile {
+  id        Int      @id @default(1)
+  name      String
+  headline  String
+  summary   String
+  location  String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("profile")
 }
 
-model Post {
-  id        String   @id @default(uuid())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+/// GitHub や連絡先などのリンク。
+/// CHECK: url は http(s):// または mailto: で始まる
+model SocialLink {
+  id        Int      @id @default(autoincrement())
+  label     String   @unique
+  url       String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  @@index([authorId])
+  @@map("social_link")
+}
+
+model SkillCategory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  skills    Skill[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("skill_category")
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+
+  @@map("skill_level")
+}
+
+/// スキル。
+/// UNIQUE (lower(name)): 「PostgreSQL」と「postgresql」を重複として扱う（式インデックス）
+model Skill {
+  id         Int            @id @default(autoincrement())
+  name       String
+  level      SkillLevel
+  // カテゴリにスキルが残っている間はカテゴリを削除できない
+  category   SkillCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId Int            @map("category_id")
+  sortOrder  Int            @default(0) @map("sort_order")
+  projects   ProjectSkill[]
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([categoryId, sortOrder])
+  @@map("skill")
+}
+
+/// 制作物。
+/// CHECK: ended_on >= started_on（ended_on が NULL なら進行中）
+model Project {
+  id          Int            @id @default(autoincrement())
+  slug        String         @unique
+  title       String
+  summary     String
+  description String?
+  url         String?
+  repoUrl     String?        @map("repo_url")
+  startedOn   DateTime       @map("started_on") @db.Date
+  endedOn     DateTime?      @map("ended_on") @db.Date
+  sortOrder   Int            @default(0) @map("sort_order")
+  skills      ProjectSkill[]
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("project")
+}
+
+/// Project と Skill の多対多の中間テーブル。
+/// - Project を消したら紐付けも消える（Cascade）
+/// - 制作物で使われているスキルは消せない（Restrict）
+model ProjectSkill {
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId Int     @map("project_id")
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  skillId   Int     @map("skill_id")
+
+  @@id([projectId, skillId])
+  // 「このスキルを使った制作物」を引くための逆方向のインデックス
+  @@index([skillId])
+  @@map("project_skill")
+}
+
+enum CareerKind {
+  EDUCATION
+  WORK
+  INTERNSHIP
+
+  @@map("career_kind")
+}
+
+/// 学歴・職歴。
+/// CHECK: end_date >= start_date（end_date が NULL なら現在も継続中）
+/// EXCLUDE: 学歴（EDUCATION）同士は期間が重ならない（btree_gist による排他制約）
+model Career {
+  id           Int        @id @default(autoincrement())
+  kind         CareerKind
+  organization String
+  title        String
+  description  String?
+  startDate    DateTime   @map("start_date") @db.Date
+  endDate      DateTime?  @map("end_date") @db.Date
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([startDate(sort: Desc)])
+  @@map("career")
 }

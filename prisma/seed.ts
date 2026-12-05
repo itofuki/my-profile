@@ -1,0 +1,144 @@
+/**
+ * 初期データを投入する: npm run db:seed
+ *
+ * 1 つのトランザクションで「全削除 → 投入」するので、何度実行しても同じ状態になる。
+ * 途中で失敗した場合はロールバックされ、元のデータが残る。
+ *
+ * TODO(#12): サンプルの内容を自分の情報に書き換える
+ */
+import "dotenv/config";
+import { createPrismaClient } from "../lib/db";
+
+const prisma = createPrismaClient();
+
+const date = (s: string) => new Date(`${s}T00:00:00Z`);
+
+const skillCategories = [
+  {
+    name: "データベース",
+    skills: [
+      { name: "PostgreSQL", level: "ADVANCED" },
+      { name: "SQL", level: "ADVANCED" },
+      { name: "Prisma", level: "INTERMEDIATE" },
+    ],
+  },
+  {
+    name: "バックエンド",
+    skills: [
+      { name: "TypeScript", level: "INTERMEDIATE" },
+      { name: "Node.js", level: "INTERMEDIATE" },
+    ],
+  },
+  {
+    name: "フロントエンド",
+    skills: [
+      { name: "React", level: "INTERMEDIATE" },
+      { name: "Next.js", level: "INTERMEDIATE" },
+    ],
+  },
+] as const;
+
+const projects = [
+  {
+    slug: "my-profile",
+    title: "プロフィールサイト",
+    summary:
+      "このサイト。内容はすべて PostgreSQL で管理し、整合性は CHECK 制約・排他制約などの DB 制約で守っている。",
+    repoUrl: "https://github.com/itofuki/my-profile",
+    startedOn: date("2026-01-10"),
+    endedOn: null,
+    skills: ["PostgreSQL", "SQL", "Prisma", "Next.js", "TypeScript"],
+  },
+];
+
+const careers = [
+  {
+    kind: "EDUCATION",
+    organization: "〇〇大学 〇〇学部",
+    title: "〇〇学科",
+    startDate: date("2023-04-01"),
+    endDate: null,
+  },
+  {
+    kind: "EDUCATION",
+    organization: "〇〇高等学校",
+    title: "普通科",
+    startDate: date("2020-04-01"),
+    endDate: date("2023-03-31"),
+  },
+] as const;
+
+async function main() {
+  await prisma.$transaction(async (tx) => {
+    // 外部キーの依存関係の順に削除する
+    await tx.projectSkill.deleteMany();
+    await tx.project.deleteMany();
+    await tx.skill.deleteMany();
+    await tx.skillCategory.deleteMany();
+    await tx.socialLink.deleteMany();
+    await tx.career.deleteMany();
+    await tx.profile.deleteMany();
+
+    await tx.profile.create({
+      data: {
+        name: "Your Name",
+        headline: "データベースに強い Web エンジニア志望",
+        summary: "ここに自己紹介を書きます。",
+        location: "東京都",
+      },
+    });
+
+    await tx.socialLink.createMany({
+      data: [
+        { label: "GitHub", url: "https://github.com/itofuki", sortOrder: 1 },
+      ],
+    });
+
+    // スキル名 → id の対応表（制作物との紐付けに使う）
+    const skillIds = new Map<string, number>();
+    for (const [i, category] of skillCategories.entries()) {
+      const created = await tx.skillCategory.create({
+        data: {
+          name: category.name,
+          sortOrder: i,
+          skills: {
+            create: category.skills.map((skill, j) => ({
+              ...skill,
+              sortOrder: j,
+            })),
+          },
+        },
+        include: { skills: true },
+      });
+      for (const skill of created.skills) skillIds.set(skill.name, skill.id);
+    }
+
+    for (const [i, { skills, ...project }] of projects.entries()) {
+      await tx.project.create({
+        data: {
+          ...project,
+          sortOrder: i,
+          skills: {
+            create: skills.map((name) => {
+              const skillId = skillIds.get(name);
+              if (skillId === undefined) {
+                throw new Error(`未登録のスキルです: ${name}`);
+              }
+              return { skillId };
+            }),
+          },
+        },
+      });
+    }
+
+    await tx.career.createMany({ data: [...careers] });
+  });
+}
+
+main()
+  .then(() => console.log("seed: 完了"))
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

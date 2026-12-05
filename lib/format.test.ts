@@ -30,6 +30,28 @@ describe("formatPeriod", () => {
     ).toBe("2020年4月 〜 2024年3月");
   });
 
+  it("終了日が未来なら「（見込み）」を付ける", () => {
+    const now = new Date("2026-12-06T00:00:00Z");
+    expect(
+      formatPeriod(
+        new Date("2024-04-01T00:00:00Z"),
+        new Date("2028-03-31T00:00:00Z"),
+        now,
+      ),
+    ).toBe("2024年4月 〜 2028年3月（見込み）");
+  });
+
+  it("終了日が過去なら「（見込み）」を付けない", () => {
+    const now = new Date("2028-04-01T00:00:00Z");
+    expect(
+      formatPeriod(
+        new Date("2024-04-01T00:00:00Z"),
+        new Date("2028-03-31T00:00:00Z"),
+        now,
+      ),
+    ).toBe("2024年4月 〜 2028年3月");
+  });
+
   it("終了日が null なら「現在」", () => {
     expect(formatPeriod(new Date("2024-04-01T00:00:00Z"), null)).toBe(
       "2024年4月 〜 現在",

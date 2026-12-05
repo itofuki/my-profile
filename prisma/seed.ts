@@ -8,7 +8,7 @@
  */
 import "dotenv/config";
 import { createPrismaClient } from "../lib/db";
-import { repositoryUrl } from "../lib/site";
+import { contactEmail, repositoryUrl, siteUrl } from "../lib/site";
 
 const prisma = createPrismaClient();
 
@@ -71,6 +71,7 @@ const projects = [
     title: "プロフィールサイト",
     summary:
       "このサイト。内容はすべて PostgreSQL で管理し、整合性は CHECK 制約・排他制約などの DB 制約で守っている。",
+    url: siteUrl,
     repoUrl: repositoryUrl,
     startedOn: date("2026-01-10"),
     endedOn: null,
@@ -121,6 +122,7 @@ async function main() {
       await tx.socialLink.createMany({
         data: [
           { label: "GitHub", url: "https://github.com/itofuki", sortOrder: 1 },
+          { label: "Email", url: `mailto:${contactEmail}`, sortOrder: 2 },
         ],
       });
 

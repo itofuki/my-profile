@@ -68,21 +68,43 @@ npm run test:db
 
 `.env` の `DATABASE_URL` の DB に対して、不正なデータが制約で拒否されることを SQL で確かめます。各テストはトランザクション内で実行して最後にロールバックするので、データは残りません。
 
+## 公開（Vercel + Neon）
+
+### 初回の設定
+
+1. [Vercel](https://vercel.com/signup) に GitHub アカウントでサインアップする
+2. 「Add New → Project」から `my-profile` リポジトリを Import する（設定は変えずにそのまま Deploy してよい。DB がないので最初のデプロイは失敗する）
+3. プロジェクトの「Storage」タブ →「Create Database」→ **Neon** を選んで DB を作り、このプロジェクトに接続する
+   - `DATABASE_URL`（pooled）と `DATABASE_URL_UNPOOLED`（direct）などの環境変数が自動で設定される
+4. 「Deployments」から最新のデプロイを Redeploy する
+   - 本番のビルドでは `prisma migrate deploy` が実行され、テーブルが作られる（`scripts/vercel-build.sh`）
+5. 本番 DB に初期データを入れる（手元のターミナルで実行。接続文字列は Neon の画面か Vercel の環境変数からコピーする）
+   ```bash
+   DATABASE_URL='<Neon の接続文字列>' npm run db:seed
+   ```
+
+### デプロイの仕組み
+
+- `main` に push（PR をマージ）すると本番に、PR を作るとプレビューにデプロイされる
+- マイグレーションは本番のデプロイ時だけ適用する。プレビューで適用すると、マージ前のマイグレーションが本番 DB に入ってしまうため
+- Prisma CLI は `DATABASE_URL_UNPOOLED` があればそちらを使う（接続プーラー経由ではマイグレーションのロックが使えないため）。アプリは `DATABASE_URL` を使う
+
 ## npm scripts
 
-| コマンド                          | 内容                                   |
-| --------------------------------- | -------------------------------------- |
-| `npm run dev`                     | 開発サーバーを起動                     |
-| `npm run build` / `start`         | 本番ビルド / 起動                      |
-| `npm run lint`                    | ESLint                                 |
-| `npm run typecheck`               | 型チェック                             |
-| `npm run format` / `format:check` | Prettier で整形 / 確認                 |
-| `npm test`                        | 単体テスト（DB 不要）                  |
-| `npm run test:db`                 | DB の制約のテスト（DB が必要）         |
-| `npm run db:migrate`              | マイグレーションを作成・適用（開発用） |
-| `npm run db:deploy`               | マイグレーションを適用（本番用）       |
-| `npm run db:seed`                 | 初期データを投入                       |
-| `npm run db:studio`               | Prisma Studio                          |
+| コマンド                          | 内容                                                |
+| --------------------------------- | --------------------------------------------------- |
+| `npm run dev`                     | 開発サーバーを起動                                  |
+| `npm run build` / `start`         | 本番ビルド / 起動                                   |
+| `npm run vercel-build`            | Vercel でのビルド（本番ならマイグレーションも適用） |
+| `npm run lint`                    | ESLint                                              |
+| `npm run typecheck`               | 型チェック                                          |
+| `npm run format` / `format:check` | Prettier で整形 / 確認                              |
+| `npm test`                        | 単体テスト（DB 不要）                               |
+| `npm run test:db`                 | DB の制約のテスト（DB が必要）                      |
+| `npm run db:migrate`              | マイグレーションを作成・適用（開発用）              |
+| `npm run db:deploy`               | マイグレーションを適用（本番用）                    |
+| `npm run db:seed`                 | 初期データを投入                                    |
+| `npm run db:studio`               | Prisma Studio                                       |
 
 ## ディレクトリ構成
 

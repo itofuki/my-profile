@@ -81,17 +81,11 @@ const projects = [
 const careers = [
   {
     kind: "EDUCATION",
-    organization: "〇〇大学 〇〇学部",
-    title: "〇〇学科",
-    startDate: date("2023-04-01"),
-    endDate: null,
-  },
-  {
-    kind: "EDUCATION",
-    organization: "〇〇高等学校",
-    title: "普通科",
-    startDate: date("2020-04-01"),
-    endDate: date("2023-03-31"),
+    organization: "東京国際工科専門職大学 工科学部",
+    title: "情報工学科 AI戦略コース",
+    startDate: date("2024-04-01"),
+    // 卒業見込み（終了日が未来なら画面に「見込み」と表示される）
+    endDate: date("2028-03-31"),
   },
 ] as const;
 

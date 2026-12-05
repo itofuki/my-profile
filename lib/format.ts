@@ -24,6 +24,17 @@ export const careerKindLabel: Record<CareerKind, string> = {
 export const formatYearMonth = (date: Date): string =>
   `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月`;
 
-/** 期間を「2024年4月 〜 2025年3月」「2024年4月 〜 現在」の形にする */
-export const formatPeriod = (start: Date, end: Date | null): string =>
-  `${formatYearMonth(start)} 〜 ${end ? formatYearMonth(end) : "現在"}`;
+/**
+ * 期間を「2024年4月 〜 2025年3月」「2024年4月 〜 現在」の形にする。
+ * 終了日が now より後なら、予定であることがわかるよう「（見込み）」を付ける
+ * （例：卒業見込み）。
+ */
+export const formatPeriod = (
+  start: Date,
+  end: Date | null,
+  now: Date = new Date(),
+): string => {
+  if (!end) return `${formatYearMonth(start)} 〜 現在`;
+  const suffix = end.getTime() > now.getTime() ? "（見込み）" : "";
+  return `${formatYearMonth(start)} 〜 ${formatYearMonth(end)}${suffix}`;
+};

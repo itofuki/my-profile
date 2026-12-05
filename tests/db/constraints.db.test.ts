@@ -241,3 +241,38 @@ describe("career", () => {
       await c.query(insertCareer, ["WORK", "2024-05-01", null]);
     }));
 });
+
+describe("highlight", () => {
+  const insertHighlight = `INSERT INTO highlight (title, body, link_label, link_url) VALUES ('T', 'B', $1, $2)`;
+
+  it("リンクの表示名だけ、URL だけの行は拒否する", () =>
+    withRollback(async (c) => {
+      await expectViolation(c, insertHighlight, ["見る", null], {
+        code: SqlState.checkViolation,
+        constraint: "highlight_link_pair_chk",
+      });
+      await expectViolation(c, insertHighlight, [null, "https://example.com"], {
+        code: SqlState.checkViolation,
+        constraint: "highlight_link_pair_chk",
+      });
+    }));
+
+  it("リンクは両方あるか両方ないなら登録できる", () =>
+    withRollback(async (c) => {
+      await c.query(insertHighlight, ["見る", "https://example.com"]);
+      await c.query(insertHighlight, [null, null]);
+    }));
+
+  it("http(s) 以外の URL は拒否する", () =>
+    withRollback(async (c) => {
+      await expectViolation(
+        c,
+        insertHighlight,
+        ["見る", "javascript:alert(1)"],
+        {
+          code: SqlState.checkViolation,
+          constraint: "highlight_link_url_scheme_chk",
+        },
+      );
+    }));
+});

@@ -1,22 +1,17 @@
 import "server-only";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/app/generated/prisma/client";
+import { createPrismaClient } from "@/lib/db";
 
-const createPrismaClient = () => {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL が設定されていません");
-  }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
-};
+type Client = ReturnType<typeof createPrismaClient>;
 
 // 開発中のホットリロードで接続が増え続けないよう、グローバルに 1 つだけ保持する
-const globalForPrisma = globalThis as unknown as {
-  prisma?: ReturnType<typeof createPrismaClient>;
+const globalForPrisma = globalThis as unknown as { prisma?: Client };
+
+/**
+ * PrismaClient を返す。最初に呼ばれたときに作る。
+ * モジュールの読み込み時に作らないのは、DATABASE_URL のないビルド環境（CI など）で
+ * ページのモジュールを読み込んだだけでエラーにならないようにするため。
+ */
+export const getPrisma = (): Client => {
+  globalForPrisma.prisma ??= createPrismaClient();
+  return globalForPrisma.prisma;
 };
-
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}

@@ -75,6 +75,7 @@ npm run test:db
 1. [Vercel](https://vercel.com/signup) に GitHub アカウントでサインアップする
 2. 「Add New → Project」から `my-profile` リポジトリを Import する（設定は変えずにそのまま Deploy してよい。DB がないので最初のデプロイは失敗する）
 3. プロジェクトの「Storage」タブ →「Create Database」→ **Neon** を選んで DB を作り、このプロジェクトに接続する
+   - Region は **Singapore**（`vercel.json` のアプリのリージョンと合わせる）、Managed Better Auth と Realtime はオフ、プランは Free
    - `DATABASE_URL`（pooled）と `DATABASE_URL_UNPOOLED`（direct）などの環境変数が自動で設定される
 4. 「Deployments」から最新のデプロイを Redeploy する
    - 本番のビルドでは `prisma migrate deploy` が実行され、テーブルが作られる（`scripts/vercel-build.sh`）
@@ -87,6 +88,7 @@ npm run test:db
 
 - `main` に push（PR をマージ）すると本番に、PR を作るとプレビューにデプロイされる
 - マイグレーションは本番のデプロイ時だけ適用する。プレビューで適用すると、マージ前のマイグレーションが本番 DB に入ってしまうため
+- アプリのサーバー（Vercel Functions）は DB と同じシンガポール（`sin1`）で動かす（`vercel.json`）。Neon には東京リージョンがないため、日本から近いシンガポールに両方をそろえ、ページの表示ごとに発生する DB との往復を短くしている
 - Prisma CLI は `DATABASE_URL_UNPOOLED` があればそちらを使う（接続プーラー経由ではマイグレーションのロックが使えないため）。アプリは `DATABASE_URL` を使う
 
 ## npm scripts

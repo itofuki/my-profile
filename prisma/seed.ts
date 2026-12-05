@@ -109,7 +109,7 @@ async function main() {
 
     await tx.profile.create({
       data: {
-        name: "Your Name",
+        name: "伊東颯紀",
         headline: "データベースに強い Web エンジニア志望",
         summary: "ここに自己紹介を書きます。",
         location: "東京都",

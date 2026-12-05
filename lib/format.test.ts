@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isExternalLink, profile } from "./profile";
+import { formatPeriod, formatYearMonth, isExternalLink } from "./format";
 
 describe("isExternalLink", () => {
   it("http/https の URL は外部リンク", () => {
@@ -13,9 +13,26 @@ describe("isExternalLink", () => {
   });
 });
 
-describe("profile", () => {
-  it("名前と肩書きが空ではない", () => {
-    expect(profile.name).not.toBe("");
-    expect(profile.title).not.toBe("");
+describe("formatYearMonth", () => {
+  it("UTC の日付として年月を返す（タイムゾーンで月がずれない）", () => {
+    expect(formatYearMonth(new Date("2024-04-01T00:00:00Z"))).toBe("2024年4月");
+    expect(formatYearMonth(new Date("2024-03-31T00:00:00Z"))).toBe("2024年3月");
+  });
+});
+
+describe("formatPeriod", () => {
+  it("終了日があれば期間を返す", () => {
+    expect(
+      formatPeriod(
+        new Date("2020-04-01T00:00:00Z"),
+        new Date("2024-03-31T00:00:00Z"),
+      ),
+    ).toBe("2020年4月 〜 2024年3月");
+  });
+
+  it("終了日が null なら「現在」", () => {
+    expect(formatPeriod(new Date("2024-04-01T00:00:00Z"), null)).toBe(
+      "2024年4月 〜 現在",
+    );
   });
 });

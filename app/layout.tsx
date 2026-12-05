@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP } from "next/font/google";
-import { profile } from "@/lib/profile";
 import "./globals.css";
 
 const notoSansJp = Noto_Sans_JP({
@@ -15,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${profile.name} | Profile`,
-  description: `${profile.name}（${profile.title}）のプロフィールサイト`,
+  // 各ページの generateMetadata で上書きされなかったときの既定値
+  title: "Profile",
 };
 
 export default function RootLayout({

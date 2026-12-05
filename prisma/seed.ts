@@ -8,10 +8,37 @@
  */
 import "dotenv/config";
 import { createPrismaClient } from "../lib/db";
+import { repositoryUrl } from "../lib/site";
 
 const prisma = createPrismaClient();
 
 const date = (s: string) => new Date(`${s}T00:00:00Z`);
+
+// ソースコード中のファイルへのリンク
+const sourceUrl = (path: string) => `${repositoryUrl}/blob/main/${path}`;
+
+const highlights = [
+  {
+    title: "整合性は DB の制約で守る",
+    body: "アプリの入力チェックだけに頼らず、CHECK 制約・排他制約・式インデックスで不正なデータを DB 自体が拒否するように設計しています。例えば、学歴の在籍期間が重ならないことを btree_gist の排他制約で保証しています。",
+    linkLabel: "マイグレーション SQL を見る",
+    linkUrl: sourceUrl(
+      "prisma/migrations/20261205064700_redesign_domain_model/migration.sql",
+    ),
+  },
+  {
+    title: "制約が効いていることをテストで確かめる",
+    body: "不正なデータが拒否されることを、ORM を通さず SQL で直接テストしています。エラーコード（SQLSTATE）と制約名まで確認し、制約を外すとテストが失敗することも確かめています。",
+    linkLabel: "DB のテストを見る",
+    linkUrl: sourceUrl("tests/db/constraints.db.test.ts"),
+  },
+  {
+    title: "本番運用まで考えて作る",
+    body: "マイグレーションは本番デプロイのときだけ適用し、プレビュー環境から本番 DB が変更されないようにしています。アプリのサーバーは DB と同じリージョンに置き、ページ表示ごとの DB との往復を短くしています。",
+    linkLabel: "デプロイの仕組みを見る",
+    linkUrl: sourceUrl("scripts/vercel-build.sh"),
+  },
+];
 
 const skillCategories = [
   {
@@ -44,7 +71,7 @@ const projects = [
     title: "プロフィールサイト",
     summary:
       "このサイト。内容はすべて PostgreSQL で管理し、整合性は CHECK 制約・排他制約などの DB 制約で守っている。",
-    repoUrl: "https://github.com/itofuki/my-profile",
+    repoUrl: repositoryUrl,
     startedOn: date("2026-01-10"),
     endedOn: null,
     skills: ["PostgreSQL", "SQL", "Prisma", "Next.js", "TypeScript"],
@@ -75,6 +102,7 @@ async function main() {
     await tx.project.deleteMany();
     await tx.skill.deleteMany();
     await tx.skillCategory.deleteMany();
+    await tx.highlight.deleteMany();
     await tx.socialLink.deleteMany();
     await tx.career.deleteMany();
     await tx.profile.deleteMany();
@@ -86,6 +114,10 @@ async function main() {
         summary: "ここに自己紹介を書きます。",
         location: "東京都",
       },
+    });
+
+    await tx.highlight.createMany({
+      data: highlights.map((highlight, i) => ({ ...highlight, sortOrder: i })),
     });
 
     await tx.socialLink.createMany({

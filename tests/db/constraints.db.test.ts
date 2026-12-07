@@ -276,3 +276,100 @@ describe("highlight", () => {
       );
     }));
 });
+
+describe("翻訳テーブル（*_translation）", () => {
+  const insertProfileTranslation = `INSERT INTO profile_translation (profile_id, locale, name, headline, summary)
+                                    VALUES (1, $1, $2, 'H', 'S')`;
+
+  // profile は 1 行だけのテーブルなので、テスト用に作り直す（ロールバックで元に戻る）
+  const resetProfile = async (c: Client) => {
+    await c.query(`DELETE FROM profile`);
+    await c.query(
+      `INSERT INTO profile (id, name, headline, summary) VALUES (1, 'N', 'H', 'S')`,
+    );
+  };
+
+  it("同じ行・同じ言語の翻訳は 2 つ作れない（主キー）", () =>
+    withRollback(async (c) => {
+      await resetProfile(c);
+      await c.query(insertProfileTranslation, ["ja", "伊東"]);
+      await expectViolation(c, insertProfileTranslation, ["ja", "別の名前"], {
+        code: SqlState.uniqueViolation,
+        constraint: "profile_translation_pkey",
+      });
+      // 別の言語なら作れる
+      await c.query(insertProfileTranslation, ["en", "Ito"]);
+    }));
+
+  it("対応していない言語は拒否する（enum）", () =>
+    withRollback(async (c) => {
+      await resetProfile(c);
+      await expectViolation(c, insertProfileTranslation, ["fr", "Ito"], {
+        code: SqlState.invalidTextRepresentation,
+      });
+    }));
+
+  it("存在しない行の翻訳は作れない（外部キー）", () =>
+    withRollback(async (c) => {
+      await c.query(`DELETE FROM profile`);
+      await expectViolation(c, insertProfileTranslation, ["ja", "伊東"], {
+        code: SqlState.foreignKeyViolation,
+        constraint: "profile_translation_profile_id_fkey",
+      });
+    }));
+
+  it("空白だけの名前は拒否する", () =>
+    withRollback(async (c) => {
+      await resetProfile(c);
+      await expectViolation(c, insertProfileTranslation, ["ja", "  "], {
+        code: SqlState.checkViolation,
+        constraint: "profile_translation_name_not_blank_chk",
+      });
+    }));
+
+  it("元の行を削除すると翻訳も消える（CASCADE）", () =>
+    withRollback(async (c) => {
+      const projectId = await insertProject(c, unique());
+      await c.query(
+        `INSERT INTO project_translation (project_id, locale, title, summary)
+         VALUES ($1, 'ja', 'T', 'S'), ($1, 'en', 'T', 'S')`,
+        [projectId],
+      );
+      await c.query(`DELETE FROM project WHERE id = $1`, [projectId]);
+      const { rowCount } = await c.query(
+        `SELECT 1 FROM project_translation WHERE project_id = $1`,
+        [projectId],
+      );
+      expect(rowCount).toBe(0);
+    }));
+
+  it("強みのリンクは、翻訳ごとに表示名と URL の両方があるか両方ないか", () =>
+    withRollback(async (c) => {
+      const { rows } = await c.query<{ id: number }>(
+        `INSERT INTO highlight (title, body) VALUES ('T', 'B') RETURNING id`,
+      );
+      const insert = `INSERT INTO highlight_translation (highlight_id, locale, title, body, link_label, link_url)
+                      VALUES ($1, $2, 'T', 'B', $3, $4)`;
+      await expectViolation(c, insert, [rows[0].id, "ja", "見る", null], {
+        code: SqlState.checkViolation,
+        constraint: "highlight_translation_link_pair_chk",
+      });
+      // 日本語はリンクあり、英語はリンクなし、のように言語ごとに違ってよい
+      await c.query(insert, [rows[0].id, "ja", "見る", "https://example.com"]);
+      await c.query(insert, [rows[0].id, "en", null, null]);
+    }));
+
+  it("カテゴリ名は同じ言語の中で重複できないが、言語が違えば同じ名前でよい", () =>
+    withRollback(async (c) => {
+      const a = await insertCategory(c, unique());
+      const b = await insertCategory(c, unique());
+      const name = unique();
+      const insert = `INSERT INTO skill_category_translation (category_id, locale, name) VALUES ($1, $2, $3)`;
+      await c.query(insert, [a, "ja", name]);
+      await expectViolation(c, insert, [b, "ja", name], {
+        code: SqlState.uniqueViolation,
+        constraint: "skill_category_translation_locale_name_key",
+      });
+      await c.query(insert, [b, "en", name]);
+    }));
+});

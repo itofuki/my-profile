@@ -21,10 +21,11 @@ datasource db {
 /// CHECK (id = 1) で 2 行目を作れないようにしている。
 model Profile {
   id           Int                  @id @default(1)
-  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
-  name         String
-  headline     String
-  summary      String
+  // 非推奨（#26 の contract）：翻訳テーブルへ移行済み。アプリは読み書きしない（lib/db.ts の omit）。
+  // NULL を許可して書き込みを不要にした。次のマイグレーションで削除する
+  name         String?
+  headline     String?
+  summary      String?
   location     String?
   translations ProfileTranslation[]
   createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -38,9 +39,10 @@ model Profile {
 /// CHECK: link_url は http(s):// で始まる
 model Highlight {
   id           Int                    @id @default(autoincrement())
-  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
-  title        String
-  body         String
+  // 非推奨（#26 の contract）：翻訳テーブルへ移行済み。アプリは読み書きしない（lib/db.ts の omit）。
+  // NULL を許可して書き込みを不要にした。次のマイグレーションで削除する
+  title        String?
+  body         String?
   linkLabel    String?                @map("link_label")
   linkUrl      String?                @map("link_url")
   sortOrder    Int                    @default(0) @map("sort_order")
@@ -66,8 +68,9 @@ model SocialLink {
 
 model SkillCategory {
   id           Int                        @id @default(autoincrement())
-  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
-  name         String                     @unique
+  // 非推奨（#26 の contract）：翻訳テーブルへ移行済み。アプリは読み書きしない（lib/db.ts の omit）。
+  // NULL を許可して書き込みを不要にした。次のマイグレーションで削除する
+  name         String?                    @unique
   sortOrder    Int                        @default(0) @map("sort_order")
   skills       Skill[]
   translations SkillCategoryTranslation[]
@@ -109,9 +112,10 @@ model Skill {
 model Project {
   id           Int                  @id @default(autoincrement())
   slug         String               @unique
-  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
-  title        String
-  summary      String
+  // 非推奨（#26 の contract）：翻訳テーブルへ移行済み。アプリは読み書きしない（lib/db.ts の omit）。
+  // NULL を許可して書き込みを不要にした。次のマイグレーションで削除する
+  title        String?
+  summary      String?
   description  String?
   translations ProjectTranslation[]
   url          String?
@@ -155,9 +159,10 @@ enum CareerKind {
 model Career {
   id           Int                 @id @default(autoincrement())
   kind         CareerKind
-  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
-  organization String
-  title        String
+  // 非推奨（#26 の contract）：翻訳テーブルへ移行済み。アプリは読み書きしない（lib/db.ts の omit）。
+  // NULL を許可して書き込みを不要にした。次のマイグレーションで削除する
+  organization String?
+  title        String?
   description  String?
   translations CareerTranslation[]
   startDate    DateTime            @map("start_date") @db.Date

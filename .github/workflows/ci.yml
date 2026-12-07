@@ -8,6 +8,24 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # ページはビルド時に DB から内容を取得する（#28）ので、本番と同じ PostgreSQL を用意する。
+    # DB の制約のテスト（test:db）もこの DB で実行する。
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: my_profile_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d my_profile_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/my_profile_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,4 +37,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # 空の DB にすべてのマイグレーションを順に適用できることも、ここで確かめる
+      - run: npm run db:deploy
+      # スキーマとマイグレーションにずれがないこと（マイグレーションの作り忘れがないこと）
+      - run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: npm run db:seed
+      - run: npm run test:db
       - run: npm run build

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { formatPeriod, isExternalLink } from "@/lib/format";
 import {
   defaultLocale,
@@ -13,6 +12,20 @@ import { getProfilePage } from "@/lib/queries/profile-page";
 import { repositoryUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ lang: string }> };
+
+/**
+ * ページはビルド時に DB から取得して HTML を作る（静的生成）。
+ * 内容が変わるのはデプロイ時の seed だけなので、リクエストごとに DB へ問い合わせる必要がない。
+ * 表示に DB が関わらないので、DB の停止・起動（コールドスタート）で表示が遅くならない（#28）。
+ * "error" にしておくと、うっかりリクエストごとの処理（cookies など）を使ったときにビルドが失敗して気づける。
+ */
+export const dynamic = "error";
+
+/**
+ * 1 日に 1 回、裏側で作り直す（ISR）。作り直している間も、訪問者には作成済みの HTML を返すので待たせない。
+ * 「卒業見込み」のように今日の日付で変わる表示が、デプロイがなくても古くならないようにするため。
+ */
+export const revalidate = 86400;
 
 const resolveLocale = async (params: Props["params"]): Promise<Locale> => {
   const { lang } = await params;
@@ -42,7 +55,6 @@ export const generateMetadata = async ({
   params,
 }: Props): Promise<Metadata> => {
   const locale = await resolveLocale(params);
-  await connection();
   const { profile } = await getProfilePage(locale);
   if (!profile) return {};
   return {
@@ -68,8 +80,6 @@ export default async function Home({ params }: Props) {
   const dict = dictionaries[locale];
   const otherLocale: Locale = locale === "ja" ? "en" : "ja";
 
-  // リクエストごとに DB から取得する（ビルド時に DB へ接続しない）
-  await connection();
   const { profile, highlights, links, skillCategories, projects, careers } =
     await getProfilePage(locale);
 

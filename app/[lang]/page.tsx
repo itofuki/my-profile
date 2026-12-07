@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { formatPeriod, isExternalLink } from "@/lib/format";
 import {
-  careerKindLabel,
-  formatPeriod,
-  isExternalLink,
-  skillLevelLabel,
-} from "@/lib/format";
+  defaultLocale,
+  isLocale,
+  localePath,
+  type Locale,
+} from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getProfilePage } from "@/lib/queries/profile-page";
 import { repositoryUrl } from "@/lib/site";
+
+type Props = { params: Promise<{ lang: string }> };
+
+const resolveLocale = async (params: Props["params"]): Promise<Locale> => {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return lang;
+};
 
 const externalProps = (href: string) =>
   isExternalLink(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -27,29 +38,45 @@ const Section = ({
   </section>
 );
 
-export const generateMetadata = async (): Promise<Metadata> => {
+export const generateMetadata = async ({
+  params,
+}: Props): Promise<Metadata> => {
+  const locale = await resolveLocale(params);
   await connection();
-  const { profile } = await getProfilePage();
+  const { profile } = await getProfilePage(locale);
   if (!profile) return {};
   return {
     title: `${profile.name} | Profile`,
-    description: `${profile.name}（${profile.headline}）のプロフィール`,
+    description: dictionaries[locale].meta.description(
+      profile.name,
+      profile.headline,
+    ),
+    alternates: {
+      canonical: localePath(locale),
+      // 検索エンジンに、日本語版と英語版が同じ内容の別言語版であることを伝える
+      languages: {
+        ja: localePath("ja"),
+        en: localePath("en"),
+        "x-default": localePath(defaultLocale),
+      },
+    },
   };
 };
 
-export default async function Home() {
+export default async function Home({ params }: Props) {
+  const locale = await resolveLocale(params);
+  const dict = dictionaries[locale];
+  const otherLocale: Locale = locale === "ja" ? "en" : "ja";
+
   // リクエストごとに DB から取得する（ビルド時に DB へ接続しない）
   await connection();
   const { profile, highlights, links, skillCategories, projects, careers } =
-    await getProfilePage();
+    await getProfilePage(locale);
 
   if (!profile) {
     return (
       <main className="mx-auto max-w-3xl px-8 py-24">
-        <p>
-          プロフィールが登録されていません。<code>npm run db:seed</code>{" "}
-          を実行してください。
-        </p>
+        <p>{dict.empty}</p>
       </main>
     );
   }
@@ -59,9 +86,19 @@ export default async function Home() {
       <main className="flex w-full max-w-3xl flex-col gap-16 bg-white px-8 py-20 sm:px-16 dark:bg-black">
         {/* 最初の画面：誰で、何が強みかを一目で伝える */}
         <header className="flex flex-col gap-5">
-          <p className="font-mono text-sm text-sky-700 dark:text-sky-400">
-            {profile.name}
-          </p>
+          <div className="flex items-center justify-between gap-4">
+            <p className="font-mono text-sm text-sky-700 dark:text-sky-400">
+              {profile.name}
+            </p>
+            <a
+              href={localePath(otherLocale)}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              className="text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-800 dark:hover:text-zinc-200"
+            >
+              {dict.nav.switchLanguage}
+            </a>
+          </div>
           <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
             {profile.headline}
           </h1>
@@ -74,7 +111,7 @@ export default async function Home() {
                 href="#strengths"
                 className="rounded-full bg-zinc-900 px-5 py-2.5 text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
               >
-                強みを見る
+                {dict.nav.strengths}
               </a>
             )}
             {links.map((link) => (
@@ -91,24 +128,24 @@ export default async function Home() {
         </header>
 
         {highlights.length > 0 && (
-          <Section id="strengths" title="強み">
+          <Section id="strengths" title={dict.sections.strengths}>
             <ul className="grid gap-4">
-              {highlights.map((highlight) => (
+              {highlights.map(({ id, t }) => (
                 <li
-                  key={highlight.id}
+                  key={id}
                   className="flex flex-col gap-2 rounded-xl border border-black/10 p-5 dark:border-white/15"
                 >
-                  <h3 className="font-semibold">{highlight.title}</h3>
+                  <h3 className="font-semibold">{t.title}</h3>
                   <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
-                    {highlight.body}
+                    {t.body}
                   </p>
-                  {highlight.linkUrl && highlight.linkLabel && (
+                  {t.linkUrl && t.linkLabel && (
                     <a
-                      href={highlight.linkUrl}
+                      href={t.linkUrl}
                       className="self-start text-sm font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300"
-                      {...externalProps(highlight.linkUrl)}
+                      {...externalProps(t.linkUrl)}
                     >
-                      {highlight.linkLabel} →
+                      {t.linkLabel} →
                     </a>
                   )}
                 </li>
@@ -117,19 +154,19 @@ export default async function Home() {
           </Section>
         )}
 
-        <Section id="about" title="About">
+        <Section id="about" title={dict.sections.about}>
           <p className="leading-8 whitespace-pre-line text-zinc-700 dark:text-zinc-300">
             {profile.summary}
           </p>
         </Section>
 
         {skillCategories.length > 0 && (
-          <Section id="skills" title="Skills">
+          <Section id="skills" title={dict.sections.skills}>
             <div className="flex flex-col gap-5">
               {skillCategories.map((category) => (
                 <div key={category.id} className="flex flex-col gap-2">
                   <h3 className="text-sm font-medium text-zinc-500">
-                    {category.name}
+                    {category.t.name}
                   </h3>
                   <ul className="flex flex-wrap gap-2">
                     {category.skills.map((skill) => (
@@ -139,7 +176,7 @@ export default async function Home() {
                       >
                         {skill.name}
                         <span className="ml-2 text-xs text-zinc-500">
-                          {skillLevelLabel[skill.level]}
+                          {dict.skillLevel[skill.level]}
                         </span>
                       </li>
                     ))}
@@ -151,18 +188,18 @@ export default async function Home() {
         )}
 
         {projects.length > 0 && (
-          <Section id="projects" title="Projects">
+          <Section id="projects" title={dict.sections.projects}>
             <ul className="flex flex-col gap-6">
               {projects.map((project) => (
                 <li key={project.id} className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold">{project.title}</h3>
+                    <h3 className="text-lg font-semibold">{project.t.title}</h3>
                     <span className="text-sm text-zinc-500">
-                      {formatPeriod(project.startedOn, project.endedOn)}
+                      {formatPeriod(project.startedOn, project.endedOn, locale)}
                     </span>
                   </div>
                   <p className="text-zinc-700 dark:text-zinc-300">
-                    {project.summary}
+                    {project.t.summary}
                   </p>
                   {project.skills.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
@@ -183,7 +220,7 @@ export default async function Home() {
                         className="underline underline-offset-4"
                         {...externalProps(project.url)}
                       >
-                        サイト
+                        {dict.project.site}
                       </a>
                     )}
                     {project.repoUrl && (
@@ -192,7 +229,7 @@ export default async function Home() {
                         className="underline underline-offset-4"
                         {...externalProps(project.repoUrl)}
                       >
-                        リポジトリ
+                        {dict.project.repository}
                       </a>
                     )}
                   </div>
@@ -203,23 +240,24 @@ export default async function Home() {
         )}
 
         {careers.length > 0 && (
-          <Section id="career" title="Career">
+          <Section id="career" title={dict.sections.career}>
             <ol className="flex flex-col gap-4 border-l border-black/10 pl-6 dark:border-white/15">
               {careers.map((career) => (
                 <li key={career.id} className="flex flex-col gap-1">
                   <span className="text-sm text-zinc-500">
-                    {formatPeriod(career.startDate, career.endDate)}・
-                    {careerKindLabel[career.kind]}
+                    {formatPeriod(career.startDate, career.endDate, locale)}
+                    {dict.period.kindSeparator}
+                    {dict.careerKind[career.kind]}
                   </span>
                   <span className="font-medium">
-                    {career.organization}
+                    {career.t.organization}
                     <span className="ml-2 font-normal text-zinc-600 dark:text-zinc-400">
-                      {career.title}
+                      {career.t.title}
                     </span>
                   </span>
-                  {career.description && (
+                  {career.t.description && (
                     <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                      {career.description}
+                      {career.t.description}
                     </p>
                   )}
                 </li>
@@ -230,17 +268,13 @@ export default async function Home() {
 
         {/* このサイト自体が DB スキルの証拠であることを伝える */}
         <footer className="flex flex-col gap-2 border-t border-black/10 pt-8 text-sm text-zinc-500 dark:border-white/15">
-          <p>
-            このページの内容はすべて PostgreSQL
-            から取得しています。データの整合性は、アプリではなく DB
-            の制約で守っています。
-          </p>
+          <p>{dict.footer.poweredBy}</p>
           <a
             href={repositoryUrl}
             className="self-start underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300"
             {...externalProps(repositoryUrl)}
           >
-            このサイトのソースコード（スキーマ・マイグレーション・テスト）
+            {dict.footer.source}
           </a>
         </footer>
       </main>

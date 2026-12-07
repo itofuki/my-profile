@@ -194,7 +194,7 @@ const projects = [
       summary: string;
       description: string | null;
     }>,
-    url: null,
+    url: "https://fms-iput.app",
     repoUrl: githubRepo("FMS"),
     startedOn: date("2025-09-20"),
     endedOn: null,

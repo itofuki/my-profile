@@ -173,7 +173,7 @@ const careers = [
       },
       en: {
         organization:
-          "International Professional University of Technology in Tokyo, Faculty of Engineering",
+          "International Professional University of Technology, Faculty of Technology",
         title: "Department of Information Technology, AI Strategy Course",
         description: null,
       },

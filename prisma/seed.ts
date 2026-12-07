@@ -41,13 +41,13 @@ const profile: Translated<{
 }> = {
   ja: {
     name: "伊東颯紀",
-    headline: "データベースに強い Web エンジニア志望",
+    headline: "データ設計に強い SE（システムエンジニア）志望",
     summary: "ここに自己紹介を書きます。",
     location: "東京都",
   },
   en: {
     name: "Fuki Ito",
-    headline: "Aspiring web engineer with strong database skills",
+    headline: "Aspiring systems engineer with strong data design skills",
     summary: "An introduction will go here.",
     location: "Tokyo, Japan",
   },
@@ -61,62 +61,73 @@ const highlights: Translated<{
 }>[] = [
   {
     ja: {
-      title: "整合性は DB の制約で守る",
-      body: "アプリの入力チェックだけに頼らず、CHECK 制約・排他制約・式インデックスで不正なデータを DB 自体が拒否するように設計しています。例えば、学歴の在籍期間が重ならないことを btree_gist の排他制約で保証しています。",
-      linkLabel: "マイグレーション SQL を見る",
-      linkUrl: sourceUrl(
-        "prisma/migrations/20261205064700_redesign_domain_model/migration.sql",
-      ),
+      title: "基礎を体系的に身につけている",
+      body: "応用情報技術者試験と基本情報技術者試験に合格しています。授業で Python・C・C++・JavaScript・MySQL を、独学で TypeScript・Java を学び、身につけた基礎を、このサイトや制作物の設計に生かしています。",
+      linkLabel: null,
+      linkUrl: null,
     },
     en: {
-      title: "Enforce data integrity with database constraints",
-      body: "Rather than relying only on validation in the application, I design the database itself to reject invalid data, using CHECK constraints, exclusion constraints and expression indexes. For example, a btree_gist exclusion constraint guarantees that education periods never overlap.",
-      linkLabel: "View the migration SQL",
-      linkUrl: sourceUrl(
-        "prisma/migrations/20261205064700_redesign_domain_model/migration.sql",
-      ),
+      title: "A solid, systematic foundation",
+      body: "I have passed Japan's Applied Information Technology Engineer and Fundamental Information Technology Engineer examinations. I learned Python, C, C++, JavaScript and MySQL in class and TypeScript and Java on my own, and I apply these fundamentals to the design of this site and my other projects.",
+      linkLabel: null,
+      linkUrl: null,
     },
   },
   {
     ja: {
-      title: "権限も DB で守る",
-      body: "別のアプリ FMS では、Supabase（PostgreSQL）の行レベルセキュリティで、ユーザーが自分のデータだけを読み書きできることを DB 自体が保証しています。14 のテーブルに 35 のポリシーを設定し、時間割の組み立てなどのロジックも PL/pgSQL の関数にまとめています。",
-      linkLabel: "FMS のマイグレーションを見る",
-      linkUrl: `${githubRepo("FMS")}/tree/main/supabase/migrations`,
+      title: "使う人の業務に合わせて、設計から運用まで作る",
+      body: "FMS では、学生が毎日確認する時間割・課題の締め切り・出席率を 1 つの画面にまとめました。大学の出席の基準から「あと何回休めるか」を計算する、LMS のログインが切れても前回の内容で表示を続けるなど、実際の使い方に合わせて設計し、通知の定期実行やマイグレーションによる改修まで続けています。",
+      linkLabel: "FMS のリポジトリを見る",
+      linkUrl: githubRepo("FMS"),
     },
     en: {
-      title: "Enforce permissions in the database too",
-      body: "In another app, FMS, row-level security in Supabase (PostgreSQL) makes the database itself guarantee that users can read and write only their own data. Fourteen tables have 35 policies, and logic such as assembling timetables lives in PL/pgSQL functions.",
-      linkLabel: "View the FMS migrations",
-      linkUrl: `${githubRepo("FMS")}/tree/main/supabase/migrations`,
+      title:
+        "Designing around how people actually work, from design to operation",
+      body: "FMS brings the timetable, assignment deadlines and attendance rates that students check every day onto one screen. It calculates how many more classes a student can miss under the university's attendance rules and keeps showing the last data when the LMS sign-in expires. I designed it around real use and keep operating it, from scheduled notifications to schema changes through migrations.",
+      linkLabel: "View the FMS repository",
+      linkUrl: githubRepo("FMS"),
     },
   },
   {
     ja: {
-      title: "制約が効いていることをテストで確かめる",
-      body: "不正なデータが拒否されることを、ORM を通さず SQL で直接テストしています。エラーコード（SQLSTATE）と制約名まで確認し、制約を外すとテストが失敗することも確かめています。",
-      linkLabel: "DB のテストを見る",
+      title: "品質は、テストと仕組みで守る",
+      body: "画面の入力チェックだけに頼らず、不正なデータは DB の制約で拒否する設計にしています。制約が実際に効くことを SQL のテストで確かめ、変更のたびに CI でフォーマット・静的解析・型チェック・テストを自動で実行しています。",
+      linkLabel: "テストを見る",
       linkUrl: sourceUrl("tests/db/constraints.db.test.ts"),
     },
     en: {
-      title: "Prove the constraints work with tests",
-      body: "I test with plain SQL, not through the ORM, that invalid data is rejected. Each test checks the error code (SQLSTATE) and the constraint name, and I have confirmed that the tests fail when a constraint is removed.",
-      linkLabel: "View the database tests",
+      title: "Quality protected by tests and automation",
+      body: "Instead of relying only on input checks in the UI, invalid data is rejected by database constraints. SQL tests confirm that each constraint actually works, and on every change CI automatically runs formatting checks, linting, type checking and tests.",
+      linkLabel: "View the tests",
       linkUrl: sourceUrl("tests/db/constraints.db.test.ts"),
     },
   },
   {
     ja: {
-      title: "本番運用まで考えて作る",
-      body: "マイグレーションは本番デプロイのときだけ適用し、プレビュー環境から本番 DB が変更されないようにしています。ページはデプロイのときに DB から作っておくので、表示のたびに DB へ問い合わせず、DB が停止していてもすぐに表示されます。",
-      linkLabel: "デプロイの仕組みを見る",
-      linkUrl: sourceUrl("scripts/vercel-build.sh"),
+      title: "止めずに移行し、運用し続ける",
+      body: "英語対応でデータの持ち方を変えたときは、移行を 3 段階に分け、公開中のサイトを一度も止めずに切り替えました。デプロイ時に DB へ接続できなかった障害では、原因を調べて記録し、再試行の仕組みを入れて再発を防いでいます。",
+      linkLabel: "障害の記録を見る",
+      linkUrl: `${repositoryUrl}/issues/36`,
     },
     en: {
-      title: "Build with production operations in mind",
-      body: "Migrations run only on production deployments, so preview environments never change the production database. Pages are built from the database at deploy time, so page views never query it and stay fast even while the database is suspended.",
-      linkLabel: "See how deployment works",
-      linkUrl: sourceUrl("scripts/vercel-build.sh"),
+      title: "Migrating without downtime and keeping systems running",
+      body: "When English support changed how data is stored, I split the migration into three steps and switched over without ever taking the live site down. When a deployment failed because it could not reach the database, I investigated, recorded the cause and added retries to prevent it from happening again.",
+      linkLabel: "View the incident record",
+      linkUrl: `${repositoryUrl}/issues/36`,
+    },
+  },
+  {
+    ja: {
+      title: "利用者の安全と信頼を第一に設計する",
+      body: "公開している Chrome 拡張機能 2 本は、秘密情報を端末の外に出さない、扱う場所を限定する、必要なサイトの権限だけを求める、という方針で設計し、利用者から ★5 のレビューもいただいています。FMS では行レベルセキュリティで、本人のデータだけを読み書きできることを DB が保証しています。",
+      linkLabel: "セキュリティの設計を見る",
+      linkUrl: `${githubRepo("totp-autofill")}#セキュリティ`,
+    },
+    en: {
+      title: "Putting users' safety and trust first",
+      body: "My two published Chrome extensions are designed so that secrets never leave the device, only a limited part of the code handles them, and they ask only for the site access they need; users have given them five-star reviews. In FMS, row-level security makes the database guarantee that users can read and write only their own data.",
+      linkLabel: "View the security design",
+      linkUrl: `${githubRepo("totp-autofill")}#english`,
     },
   },
 ];
@@ -130,6 +141,7 @@ const skillCategories = [
       { name: "SQL", level: "ADVANCED" },
       { name: "Prisma", level: "INTERMEDIATE" },
       { name: "Supabase", level: "INTERMEDIATE" },
+      { name: "MySQL", level: "BEGINNER" },
     ],
   },
   {
@@ -137,6 +149,7 @@ const skillCategories = [
     skills: [
       { name: "TypeScript", level: "INTERMEDIATE" },
       { name: "Node.js", level: "INTERMEDIATE" },
+      { name: "Java", level: "BEGINNER" },
     ],
   },
   {
@@ -153,6 +166,13 @@ const skillCategories = [
     skills: [
       { name: "Python", level: "BEGINNER" },
       { name: "PyTorch", level: "BEGINNER" },
+    ],
+  },
+  {
+    name: { ja: { name: "そのほかの言語" }, en: { name: "Other languages" } },
+    skills: [
+      { name: "C", level: "BEGINNER" },
+      { name: "C++", level: "BEGINNER" },
     ],
   },
 ] as const satisfies {
@@ -232,7 +252,7 @@ const projects = [
       ja: {
         title: "締め切りバッジ for LMS（Chrome 拡張機能）",
         summary:
-          "Moodle の課題の締め切りを、ツールバーのバッジと一覧で表示し、締め切り前に通知する Chrome 拡張機能。日本語・英語に対応。",
+          "Moodle の課題の締め切りを、ツールバーのバッジと一覧で表示し、締め切り前に通知する Chrome 拡張機能。Chrome ウェブストアで公開中。日本語・英語に対応。",
         description: [
           "・ダッシュボードのタイムラインと同じ Moodle の関数を、ブラウザのログイン状態のまま呼ぶ。パスワードやトークンは扱わない",
           "・LMS の記録は変えず読むだけ。データは端末の中だけに保存する",
@@ -242,7 +262,7 @@ const projects = [
       en: {
         title: "LMS Deadline Badge (Chrome extension)",
         summary:
-          "A Chrome extension that shows Moodle assignment deadlines as a toolbar badge and a list, and reminds you before they are due. Available in Japanese and English.",
+          "A Chrome extension that shows Moodle assignment deadlines as a toolbar badge and a list, and reminds you before they are due. Published on the Chrome Web Store, in Japanese and English.",
         description: [
           "- Calls the same Moodle function as the dashboard timeline using the browser's existing sign-in; no password or token is handled",
           "- Read-only: it never changes anything in the LMS, and data stays on the device",
@@ -266,7 +286,7 @@ const projects = [
       ja: {
         title: "TOTP Autofill（Chrome 拡張機能）",
         summary:
-          "ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力する Chrome 拡張機能。日本語・英語に対応。",
+          "ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力する Chrome 拡張機能。Chrome ウェブストアで公開中。日本語・英語に対応。",
         description: [
           "・シークレットキーを扱うのは service worker だけにし、ページ上で動くスクリプトには今のコードしか渡さない",
           "・バックアップは、PBKDF2（SHA-256・60 万回）で作った鍵の AES-GCM で暗号化する",
@@ -276,7 +296,7 @@ const projects = [
       en: {
         title: "TOTP Autofill (Chrome extension)",
         summary:
-          "A Chrome extension that shows one-time passwords (TOTP) and fills them into the sign-in page you choose. Available in Japanese and English.",
+          "A Chrome extension that shows one-time passwords (TOTP) and fills them into the sign-in page you choose. Published on the Chrome Web Store, in Japanese and English.",
         description: [
           "- Only the service worker touches secret keys; scripts running on web pages receive just the current code",
           "- Backups are encrypted with AES-GCM using a key derived by PBKDF2 (SHA-256, 600,000 iterations)",

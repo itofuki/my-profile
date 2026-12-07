@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPeriod, isExternalLink } from "@/lib/format";
+import { formatPeriod } from "@/lib/format";
 import {
   defaultLocale,
   isLocale,
@@ -11,6 +11,7 @@ import {
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getProfilePage } from "@/lib/queries/profile-page";
 import { repositoryUrl, siteUrl } from "@/lib/site";
+import { externalProps, Section } from "./_components/section";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -36,24 +37,6 @@ const resolveLocale = async (params: Props["params"]): Promise<Locale> => {
 
 // OGP の言語の書き方（言語_地域）
 const ogLocale: Record<Locale, string> = { ja: "ja_JP", en: "en_US" };
-
-const externalProps = (href: string) =>
-  isExternalLink(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
-
-const Section = ({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) => (
-  <section id={id} className="flex scroll-mt-8 flex-col gap-4">
-    <h2 className="text-xl font-semibold">{title}</h2>
-    {children}
-  </section>
-);
 
 export const generateMetadata = async ({
   params,
@@ -135,10 +118,17 @@ export default async function Home({ params }: Props) {
             <p className="text-sm text-zinc-500">{profile.location}</p>
           )}
           <nav className="flex flex-wrap gap-3 text-sm font-medium">
+            {/* 採用担当にいちばん見てほしいページなので、最も目立つボタンにする */}
+            <a
+              href={localePath(locale, "/db")}
+              className="rounded-full bg-sky-700 px-5 py-2.5 text-white transition-colors hover:bg-sky-800 dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400"
+            >
+              {dict.nav.dbDesign} →
+            </a>
             {highlights.length > 0 && (
               <a
                 href="#strengths"
-                className="rounded-full bg-zinc-900 px-5 py-2.5 text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                className="rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
               >
                 {dict.nav.strengths}
               </a>
@@ -298,6 +288,12 @@ export default async function Home({ params }: Props) {
         {/* このサイト自体が DB スキルの証拠であることを伝える */}
         <footer className="flex flex-col gap-2 border-t border-black/10 pt-8 text-sm text-zinc-500 dark:border-white/15">
           <p>{dict.footer.poweredBy}</p>
+          <a
+            href={localePath(locale, "/db")}
+            className="self-start py-1 underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300"
+          >
+            {dict.nav.dbDesign}
+          </a>
           <a
             href={repositoryUrl}
             className="self-start py-1 underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300"

@@ -1,4 +1,5 @@
 import type { CareerKind, SkillLevel } from "@/app/generated/prisma/enums";
+import type { ConstraintType, OnDelete } from "@/lib/db-design/catalog";
 import type { Locale } from "./config";
 
 /**
@@ -8,6 +9,7 @@ import type { Locale } from "./config";
 const ja = {
   nav: {
     strengths: "強みを見る",
+    dbDesign: "DB 設計を見る",
     switchLanguage: "English",
   },
   sections: {
@@ -49,6 +51,50 @@ const ja = {
   },
   empty:
     "プロフィールが登録されていません。npm run db:seed を実行してください。",
+  db: {
+    title: "DB 設計",
+    description:
+      "このサイトの PostgreSQL のスキーマ。ER 図、制約、インデックス、設計判断、マイグレーションの履歴。",
+    lead: "このページの ER 図・制約・インデックス・マイグレーションの履歴は、ビルド時に PostgreSQL のシステムカタログ（pg_catalog）から読み取って作っています。スキーマの事実を手で書いていないので、スキーマを変えても古くなりません（手で書いているのは「なぜそうしたか」の説明だけです）。",
+    back: "トップページへ戻る",
+    sections: {
+      er: "ER 図",
+      decisions: "設計判断",
+      tables: "テーブル",
+      enums: "enum 型",
+      migrations: "マイグレーションの履歴",
+      query: "この図と一覧を作っている SQL",
+    },
+    erNote:
+      "左が参照される側（親）、右が参照する側（子）。線の右端の分かれた形は「多」を表す。? は NULL を許可するカラム。created_at / updated_at は全テーブルにあるので図では省略。",
+    scrollHint: "図は横にスクロールできます。",
+    columns: {
+      name: "カラム",
+      type: "型",
+      nullable: "NULL",
+      default: "既定値",
+    },
+    constraints: "制約",
+    indexes: "インデックス",
+    onDelete: {
+      a: "NO ACTION",
+      r: "RESTRICT",
+      c: "CASCADE",
+      n: "SET NULL",
+      d: "SET DEFAULT",
+    } satisfies Record<OnDelete, string>,
+    constraintType: {
+      p: "主キー",
+      f: "外部キー",
+      u: "一意",
+      c: "CHECK",
+      x: "排他",
+    } satisfies Record<ConstraintType, string>,
+    showDetails: (columns: number, constraints: number, indexes: number) =>
+      `カラム ${columns}・制約 ${constraints}・インデックス ${indexes} を表示`,
+    appliedAt: "適用",
+    viewSql: "SQL を見る",
+  },
   notFound: {
     title: "ページが見つかりません",
     body: "お探しのページは存在しないか、移動した可能性があります。",
@@ -61,6 +107,7 @@ export type Dictionary = typeof ja;
 const en: Dictionary = {
   nav: {
     strengths: "See my strengths",
+    dbDesign: "See the database design",
     switchLanguage: "日本語",
   },
   sections: {
@@ -100,6 +147,50 @@ const en: Dictionary = {
       `Profile of ${name}, ${headline}`,
   },
   empty: "No profile has been registered. Run npm run db:seed.",
+  db: {
+    title: "Database design",
+    description:
+      "The PostgreSQL schema of this site: ER diagram, constraints, indexes, design decisions and migration history.",
+    lead: "The ER diagram, constraints, indexes and migration history on this page are read from PostgreSQL's system catalog (pg_catalog) at build time. No schema facts are written by hand, so the page never falls behind the schema; only the explanations of why are hand-written.",
+    back: "Back to the top page",
+    sections: {
+      er: "ER diagram",
+      decisions: "Design decisions",
+      tables: "Tables",
+      enums: "Enum types",
+      migrations: "Migration history",
+      query: "The SQL behind this diagram and these lists",
+    },
+    erNote:
+      'Referenced tables (parents) are on the left, referencing tables (children) on the right. The forked end of a line means "many". ? marks nullable columns. created_at / updated_at exist in every table and are omitted from the diagram.',
+    scrollHint: "Scroll the diagram horizontally.",
+    columns: {
+      name: "Column",
+      type: "Type",
+      nullable: "Null",
+      default: "Default",
+    },
+    constraints: "Constraints",
+    indexes: "Indexes",
+    onDelete: {
+      a: "NO ACTION",
+      r: "RESTRICT",
+      c: "CASCADE",
+      n: "SET NULL",
+      d: "SET DEFAULT",
+    },
+    constraintType: {
+      p: "Primary key",
+      f: "Foreign key",
+      u: "Unique",
+      c: "CHECK",
+      x: "Exclusion",
+    },
+    showDetails: (columns: number, constraints: number, indexes: number) =>
+      `Show ${columns} columns, ${constraints} constraints and ${indexes} indexes`,
+    appliedAt: "Applied",
+    viewSql: "View SQL",
+  },
   notFound: {
     title: "Page not found",
     body: "The page you are looking for does not exist or may have moved.",

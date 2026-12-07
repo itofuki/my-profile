@@ -64,6 +64,8 @@ http://localhost:3000 を開きます。表示内容はすべて DB から取得
 
 Prisma のスキーマで表現できない制約（CHECK、式インデックス、排他制約）は、マイグレーション SQL に直接書いています。
 
+公開サイトの **DB 設計ページ**（[/db](https://itofuki.dev/db)）では、ER 図・制約・インデックス・マイグレーションの履歴を見られます。これらはビルド時に PostgreSQL のシステムカタログ（`pg_catalog`）から読み取って作るので、スキーマを変えても古くなりません（`lib/db-design/catalog.ts`）。設計判断などの説明文は `lib/db-design/content.ts` にあり、テーブルやマイグレーションを追加したのに説明を書き忘れるとテストが失敗します。
+
 ### 多言語対応（日本語・英語）
 
 - URL：日本語は `/`、英語は `/en`（`/ja` は `/` へ転送）。振り分けは `proxy.ts`、ページの実体は `app/[lang]/`
@@ -136,6 +138,7 @@ lib/og/           OGP 画像用のフォントの取得
 lib/prisma.ts     アプリ用の PrismaClient（サーバー側でのみ使う）
 lib/queries/      画面ごとのデータ取得
 lib/i18n/         言語の設定、画面の文言の辞書、翻訳の選び方
+lib/db-design/    DB 設計ページ（カタログを読む SQL、ER 図の配置、説明文）
 prisma/           スキーマ、マイグレーション、seed
 tests/db/         DB の制約のテスト
 ```

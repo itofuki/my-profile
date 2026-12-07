@@ -20,13 +20,15 @@ datasource db {
 /// サイトの持ち主のプロフィール。1 行だけのテーブル。
 /// CHECK (id = 1) で 2 行目を作れないようにしている。
 model Profile {
-  id        Int      @id @default(1)
-  name      String
-  headline  String
-  summary   String
-  location  String?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id           Int                  @id @default(1)
+  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
+  name         String
+  headline     String
+  summary      String
+  location     String?
+  translations ProfileTranslation[]
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("profile")
 }
@@ -35,14 +37,16 @@ model Profile {
 /// CHECK: link_label と link_url は両方あるか、両方ないか（片方だけは不可）
 /// CHECK: link_url は http(s):// で始まる
 model Highlight {
-  id        Int      @id @default(autoincrement())
-  title     String
-  body      String
-  linkLabel String?  @map("link_label")
-  linkUrl   String?  @map("link_url")
-  sortOrder Int      @default(0) @map("sort_order")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id           Int                    @id @default(autoincrement())
+  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
+  title        String
+  body         String
+  linkLabel    String?                @map("link_label")
+  linkUrl      String?                @map("link_url")
+  sortOrder    Int                    @default(0) @map("sort_order")
+  translations HighlightTranslation[]
+  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("highlight")
 }
@@ -61,12 +65,14 @@ model SocialLink {
 }
 
 model SkillCategory {
-  id        Int      @id @default(autoincrement())
-  name      String   @unique
-  sortOrder Int      @default(0) @map("sort_order")
-  skills    Skill[]
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id           Int                        @id @default(autoincrement())
+  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
+  name         String                     @unique
+  sortOrder    Int                        @default(0) @map("sort_order")
+  skills       Skill[]
+  translations SkillCategoryTranslation[]
+  createdAt    DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("skill_category")
 }
@@ -101,19 +107,21 @@ model Skill {
 /// 制作物。
 /// CHECK: ended_on >= started_on（ended_on が NULL なら進行中）
 model Project {
-  id          Int            @id @default(autoincrement())
-  slug        String         @unique
-  title       String
-  summary     String
-  description String?
-  url         String?
-  repoUrl     String?        @map("repo_url")
-  startedOn   DateTime       @map("started_on") @db.Date
-  endedOn     DateTime?      @map("ended_on") @db.Date
-  sortOrder   Int            @default(0) @map("sort_order")
-  skills      ProjectSkill[]
-  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id           Int                  @id @default(autoincrement())
+  slug         String               @unique
+  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
+  title        String
+  summary      String
+  description  String?
+  translations ProjectTranslation[]
+  url          String?
+  repoUrl      String?              @map("repo_url")
+  startedOn    DateTime             @map("started_on") @db.Date
+  endedOn      DateTime?            @map("ended_on") @db.Date
+  sortOrder    Int                  @default(0) @map("sort_order")
+  skills       ProjectSkill[]
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("project")
 }
@@ -145,16 +153,109 @@ enum CareerKind {
 /// CHECK: end_date >= start_date（end_date が NULL なら現在も継続中）
 /// EXCLUDE: 学歴（EDUCATION）同士は期間が重ならない（btree_gist による排他制約）
 model Career {
-  id           Int        @id @default(autoincrement())
+  id           Int                 @id @default(autoincrement())
   kind         CareerKind
+  // 非推奨：翻訳テーブルへ移行中。次の PR（#26 の contract）で削除する
   organization String
   title        String
   description  String?
-  startDate    DateTime   @map("start_date") @db.Date
-  endDate      DateTime?  @map("end_date") @db.Date
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  translations CareerTranslation[]
+  startDate    DateTime            @map("start_date") @db.Date
+  endDate      DateTime?           @map("end_date") @db.Date
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([startDate(sort: Desc)])
   @@map("career")
+}
+
+// ---------------------------------------------------------------------
+// 多言語対応（#26）
+//
+// 翻訳が必要なテーブルごとに *_translation テーブルを持つ。
+// - 主キーは（元の行の ID, 言語）。1 つの行に 1 つの言語の翻訳は 1 つだけ。
+// - 元の行を削除すると翻訳も消える（Cascade）。
+// - 英語の翻訳がない項目は、アプリ側で日本語にフォールバックする。
+// - スキル名とリンク名は固有名詞なので翻訳しない。
+// ---------------------------------------------------------------------
+
+enum Locale {
+  ja
+  en
+
+  @@map("locale")
+}
+
+model ProfileTranslation {
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId Int      @map("profile_id")
+  locale    Locale
+  name      String
+  headline  String
+  summary   String
+  location  String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([profileId, locale])
+  @@map("profile_translation")
+}
+
+/// 根拠へのリンクは言語ごとに持つ（英語版では英語の資料へリンクできるように）。
+/// CHECK: link_label と link_url は両方あるか、両方ないか
+model HighlightTranslation {
+  highlight   Highlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  highlightId Int       @map("highlight_id")
+  locale      Locale
+  title       String
+  body        String
+  linkLabel   String?   @map("link_label")
+  linkUrl     String?   @map("link_url")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([highlightId, locale])
+  @@map("highlight_translation")
+}
+
+/// UNIQUE (locale, name): 同じ言語の中でカテゴリ名は重複しない
+model SkillCategoryTranslation {
+  category   SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId Int           @map("category_id")
+  locale     Locale
+  name       String
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([categoryId, locale])
+  @@unique([locale, name])
+  @@map("skill_category_translation")
+}
+
+model ProjectTranslation {
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   Int      @map("project_id")
+  locale      Locale
+  title       String
+  summary     String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([projectId, locale])
+  @@map("project_translation")
+}
+
+model CareerTranslation {
+  career       Career   @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  careerId     Int      @map("career_id")
+  locale       Locale
+  organization String
+  title        String
+  description  String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([careerId, locale])
+  @@map("career_translation")
 }

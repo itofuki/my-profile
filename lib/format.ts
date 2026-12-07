@@ -1,40 +1,43 @@
-import type { CareerKind, SkillLevel } from "@/app/generated/prisma/enums";
+import { defaultLocale, type Locale } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 
 /** 外部リンク（http/https）かどうか */
 export const isExternalLink = (href: string): boolean =>
   /^https?:\/\//.test(href);
 
-export const skillLevelLabel: Record<SkillLevel, string> = {
-  BEGINNER: "入門",
-  INTERMEDIATE: "実務レベル",
-  ADVANCED: "得意",
-  EXPERT: "専門",
-};
-
-export const careerKindLabel: Record<CareerKind, string> = {
-  EDUCATION: "学歴",
-  WORK: "職歴",
-  INTERNSHIP: "インターン",
-};
+const englishYearMonth = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
 
 /**
- * DATE 型の値を「2024年4月」の形にする。
+ * DATE 型の値を年月の形にする（日本語「2024年4月」、英語「Apr 2024」）。
  * DATE は Prisma では UTC の 0 時として返るので、UTC で読む。
  */
-export const formatYearMonth = (date: Date): string =>
-  `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月`;
+export const formatYearMonth = (
+  date: Date,
+  locale: Locale = defaultLocale,
+): string =>
+  locale === "en"
+    ? englishYearMonth.format(date)
+    : `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月`;
 
 /**
- * 期間を「2024年4月 〜 2025年3月」「2024年4月 〜 現在」の形にする。
+ * 期間を「2024年4月 〜 2025年3月」「Apr 2024 – Present」の形にする。
  * 終了日が now より後なら、予定であることがわかるよう「（見込み）」を付ける
  * （例：卒業見込み）。
  */
 export const formatPeriod = (
   start: Date,
   end: Date | null,
+  locale: Locale = defaultLocale,
   now: Date = new Date(),
 ): string => {
-  if (!end) return `${formatYearMonth(start)} 〜 現在`;
-  const suffix = end.getTime() > now.getTime() ? "（見込み）" : "";
-  return `${formatYearMonth(start)} 〜 ${formatYearMonth(end)}${suffix}`;
+  const { period } = dictionaries[locale];
+  const separator = locale === "en" ? " – " : " 〜 ";
+  const from = formatYearMonth(start, locale);
+  if (!end) return `${from}${separator}${period.present}`;
+  const suffix = end.getTime() > now.getTime() ? period.expected : "";
+  return `${from}${separator}${formatYearMonth(end, locale)}${suffix}`;
 };

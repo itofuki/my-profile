@@ -61,6 +61,14 @@ http://localhost:3000 を開きます。表示内容はすべて DB から取得
 
 Prisma のスキーマで表現できない制約（CHECK、式インデックス、排他制約）は、マイグレーション SQL に直接書いています。
 
+### 多言語対応（日本語・英語）
+
+- URL：日本語は `/`、英語は `/en`（`/ja` は `/` へ転送）。振り分けは `proxy.ts`、ページの実体は `app/[lang]/`
+- 翻訳が必要なテーブルごとに `*_translation` テーブルを持つ（主キーは「元の行の ID + 言語」、言語は enum 型 `locale`）
+- 英語の翻訳がない項目は日本語で表示する
+- スキル名とリンク名は固有名詞なので翻訳しない。画面の固定の文言は `lib/i18n/dictionaries.ts` に持つ
+- 列を言語ごとに増やす案、JSONB に入れる案、全テーブル共通の翻訳テーブル（EAV）案は、言語の追加のしやすさと、型・制約・外部キーで整合性を守れるかの観点で採用しなかった
+
 ### スキーマを変更したとき
 
 `npm run db:migrate` のあとに `npx prisma generate` を実行し、**`npm run dev` を再起動**してください。開発サーバーは PrismaClient を使い回しているため、再起動しないと新しいテーブルやカラムが見えません（`Cannot read properties of undefined (reading 'findMany')` などのエラーになります）。
@@ -116,11 +124,13 @@ npm run test:db
 ## ディレクトリ構成
 
 ```
-app/              画面（App Router）
+app/[lang]/       画面（App Router）。lang は ja / en
+proxy.ts          言語ごとの URL の振り分け
 app/generated/    Prisma Client（自動生成・git 管理外）
 lib/db.ts         PrismaClient を作る関数（seed などのスクリプト用）
 lib/prisma.ts     アプリ用の PrismaClient（サーバー側でのみ使う）
 lib/queries/      画面ごとのデータ取得
+lib/i18n/         言語の設定、画面の文言の辞書、翻訳の選び方
 prisma/           スキーマ、マイグレーション、seed
 tests/db/         DB の制約のテスト
 ```

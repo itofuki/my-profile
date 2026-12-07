@@ -7,11 +7,11 @@ import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { expectViolation, SqlState, withRollback } from "./helpers";
 
-const insertCategory = async (c: Client, name = "テスト") =>
+// カテゴリ名は翻訳テーブル（skill_category_translation）にあるので、元の行は名前を持たない
+const insertCategory = async (c: Client) =>
   (
     await c.query<{ id: number }>(
-      `INSERT INTO skill_category (name) VALUES ($1) RETURNING id`,
-      [name],
+      `INSERT INTO skill_category DEFAULT VALUES RETURNING id`,
     )
   ).rows[0].id;
 
@@ -26,7 +26,7 @@ const insertSkill = async (c: Client, categoryId: number, name: string) =>
 const insertProject = async (c: Client, slug: string) =>
   (
     await c.query<{ id: number }>(
-      `INSERT INTO project (slug, title, summary, started_on) VALUES ($1, 'T', 'S', '2024-01-01') RETURNING id`,
+      `INSERT INTO project (slug, started_on) VALUES ($1, '2024-01-01') RETURNING id`,
       [slug],
     )
   ).rows[0].id;
@@ -37,26 +37,10 @@ const unique = () => `t${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 describe("profile", () => {
   it("2 行目は作れない（id = 1 の 1 行だけ）", () =>
     withRollback(async (c) => {
-      await expectViolation(
-        c,
-        `INSERT INTO profile (id, name, headline, summary) VALUES (2, 'A', 'B', 'C')`,
-        [],
-        { code: SqlState.checkViolation, constraint: "profile_singleton_chk" },
-      );
-    }));
-
-  it("空白だけの名前は拒否する", () =>
-    withRollback(async (c) => {
-      await c.query(`DELETE FROM profile`);
-      await expectViolation(
-        c,
-        `INSERT INTO profile (name, headline, summary) VALUES ('   ', 'B', 'C')`,
-        [],
-        {
-          code: SqlState.checkViolation,
-          constraint: "profile_name_not_blank_chk",
-        },
-      );
+      await expectViolation(c, `INSERT INTO profile (id) VALUES (2)`, [], {
+        code: SqlState.checkViolation,
+        constraint: "profile_singleton_chk",
+      });
     }));
 });
 
@@ -82,7 +66,7 @@ describe("social_link", () => {
 describe("skill", () => {
   it("大文字・小文字だけが違う名前は重複として拒否する", () =>
     withRollback(async (c) => {
-      const categoryId = await insertCategory(c, unique());
+      const categoryId = await insertCategory(c);
       const name = unique();
       await insertSkill(c, categoryId, name.toUpperCase());
       await expectViolation(
@@ -95,7 +79,7 @@ describe("skill", () => {
 
   it("定義されていないレベルは拒否する（enum）", () =>
     withRollback(async (c) => {
-      const categoryId = await insertCategory(c, unique());
+      const categoryId = await insertCategory(c);
       await expectViolation(
         c,
         `INSERT INTO skill (name, level, category_id) VALUES ($1, 'GOD', $2)`,
@@ -106,7 +90,7 @@ describe("skill", () => {
 
   it("スキルが残っているカテゴリは削除できない", () =>
     withRollback(async (c) => {
-      const categoryId = await insertCategory(c, unique());
+      const categoryId = await insertCategory(c);
       await insertSkill(c, categoryId, unique());
       await expectViolation(
         c,
@@ -125,8 +109,8 @@ describe("project と project_skill", () => {
     withRollback(async (c) => {
       await expectViolation(
         c,
-        `INSERT INTO project (slug, title, summary, started_on, ended_on)
-         VALUES ($1, 'T', 'S', '2024-04-01', '2024-03-31')`,
+        `INSERT INTO project (slug, started_on, ended_on)
+         VALUES ($1, '2024-04-01', '2024-03-31')`,
         [unique()],
         { code: SqlState.checkViolation, constraint: "project_period_chk" },
       );
@@ -137,7 +121,7 @@ describe("project と project_skill", () => {
       for (const slug of ["Has Space", "UPPER", "-leading", "trailing-"]) {
         await expectViolation(
           c,
-          `INSERT INTO project (slug, title, summary, started_on) VALUES ($1, 'T', 'S', '2024-01-01')`,
+          `INSERT INTO project (slug, started_on) VALUES ($1, '2024-01-01')`,
           [slug],
           {
             code: SqlState.checkViolation,
@@ -149,11 +133,7 @@ describe("project と project_skill", () => {
 
   it("制作物で使われているスキルは削除できない", () =>
     withRollback(async (c) => {
-      const skillId = await insertSkill(
-        c,
-        await insertCategory(c, unique()),
-        unique(),
-      );
+      const skillId = await insertSkill(c, await insertCategory(c), unique());
       const projectId = await insertProject(c, unique());
       await c.query(
         `INSERT INTO project_skill (project_id, skill_id) VALUES ($1, $2)`,
@@ -167,11 +147,7 @@ describe("project と project_skill", () => {
 
   it("制作物を削除すると紐付けも消える（CASCADE）", () =>
     withRollback(async (c) => {
-      const skillId = await insertSkill(
-        c,
-        await insertCategory(c, unique()),
-        unique(),
-      );
+      const skillId = await insertSkill(c, await insertCategory(c), unique());
       const projectId = await insertProject(c, unique());
       await c.query(
         `INSERT INTO project_skill (project_id, skill_id) VALUES ($1, $2)`,
@@ -187,8 +163,7 @@ describe("project と project_skill", () => {
 });
 
 describe("career", () => {
-  const insertCareer = `INSERT INTO career (kind, organization, title, start_date, end_date)
-                        VALUES ($1, 'Org', 'Title', $2, $3)`;
+  const insertCareer = `INSERT INTO career (kind, start_date, end_date) VALUES ($1, $2, $3)`;
 
   it("終了日が開始日より前の期間は拒否する", () =>
     withRollback(async (c) => {
@@ -242,38 +217,51 @@ describe("career", () => {
     }));
 });
 
-describe("highlight", () => {
-  const insertHighlight = `INSERT INTO highlight (title, body, link_label, link_url) VALUES ('T', 'B', $1, $2)`;
+describe("highlight_translation のリンク", () => {
+  const insertLink = async (
+    c: Client,
+    linkLabel: string | null,
+    linkUrl: string | null,
+  ) => {
+    const { rows } = await c.query<{ id: number }>(
+      `INSERT INTO highlight DEFAULT VALUES RETURNING id`,
+    );
+    await c.query(
+      `INSERT INTO highlight_translation (highlight_id, locale, title, body, link_label, link_url)
+       VALUES ($1, 'ja', 'T', 'B', $2, $3)`,
+      [rows[0].id, linkLabel, linkUrl],
+    );
+  };
 
   it("リンクの表示名だけ、URL だけの行は拒否する", () =>
     withRollback(async (c) => {
-      await expectViolation(c, insertHighlight, ["見る", null], {
-        code: SqlState.checkViolation,
-        constraint: "highlight_link_pair_chk",
-      });
-      await expectViolation(c, insertHighlight, [null, "https://example.com"], {
-        code: SqlState.checkViolation,
-        constraint: "highlight_link_pair_chk",
-      });
+      for (const [label, url] of [
+        ["見る", null],
+        [null, "https://example.com"],
+      ]) {
+        await c.query("SAVEPOINT pair");
+        await expect(insertLink(c, label, url)).rejects.toMatchObject({
+          code: SqlState.checkViolation,
+          constraint: "highlight_translation_link_pair_chk",
+        });
+        await c.query("ROLLBACK TO SAVEPOINT pair");
+      }
     }));
 
   it("リンクは両方あるか両方ないなら登録できる", () =>
     withRollback(async (c) => {
-      await c.query(insertHighlight, ["見る", "https://example.com"]);
-      await c.query(insertHighlight, [null, null]);
+      await insertLink(c, "見る", "https://example.com");
+      await insertLink(c, null, null);
     }));
 
   it("http(s) 以外の URL は拒否する", () =>
     withRollback(async (c) => {
-      await expectViolation(
-        c,
-        insertHighlight,
-        ["見る", "javascript:alert(1)"],
-        {
-          code: SqlState.checkViolation,
-          constraint: "highlight_link_url_scheme_chk",
-        },
-      );
+      await expect(
+        insertLink(c, "見る", "javascript:alert(1)"),
+      ).rejects.toMatchObject({
+        code: SqlState.checkViolation,
+        constraint: "highlight_translation_link_url_scheme_chk",
+      });
     }));
 });
 
@@ -284,9 +272,7 @@ describe("翻訳テーブル（*_translation）", () => {
   // profile は 1 行だけのテーブルなので、テスト用に作り直す（ロールバックで元に戻る）
   const resetProfile = async (c: Client) => {
     await c.query(`DELETE FROM profile`);
-    await c.query(
-      `INSERT INTO profile (id, name, headline, summary) VALUES (1, 'N', 'H', 'S')`,
-    );
+    await c.query(`INSERT INTO profile (id) VALUES (1)`);
   };
 
   it("同じ行・同じ言語の翻訳は 2 つ作れない（主キー）", () =>
@@ -346,7 +332,7 @@ describe("翻訳テーブル（*_translation）", () => {
   it("強みのリンクは、翻訳ごとに表示名と URL の両方があるか両方ないか", () =>
     withRollback(async (c) => {
       const { rows } = await c.query<{ id: number }>(
-        `INSERT INTO highlight (title, body) VALUES ('T', 'B') RETURNING id`,
+        `INSERT INTO highlight DEFAULT VALUES RETURNING id`,
       );
       const insert = `INSERT INTO highlight_translation (highlight_id, locale, title, body, link_label, link_url)
                       VALUES ($1, $2, 'T', 'B', $3, $4)`;
@@ -361,8 +347,8 @@ describe("翻訳テーブル（*_translation）", () => {
 
   it("カテゴリ名は同じ言語の中で重複できないが、言語が違えば同じ名前でよい", () =>
     withRollback(async (c) => {
-      const a = await insertCategory(c, unique());
-      const b = await insertCategory(c, unique());
+      const a = await insertCategory(c);
+      const b = await insertCategory(c);
       const name = unique();
       const insert = `INSERT INTO skill_category_translation (category_id, locale, name) VALUES ($1, $2, $3)`;
       await c.query(insert, [a, "ja", name]);

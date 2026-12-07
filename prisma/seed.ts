@@ -47,7 +47,7 @@ const profile: Translated<{
       "大切にしているのは、使う人が本当に困っていることを聞き取って要件にし、動くシステムとして届け、運用しながら育てることです。",
       "",
       "・学生向けの時間割・課題管理アプリ FMS は、「連絡は Slack、課題は LMS と情報が分かれていて、提出を忘れてしまう」という同級生の声から作り始めました。友人に普段の使い方を聞いて回って要件をまとめ、リリース後も利用者の声を元に、動いている機能を止めずに改善を続けています。",
-      "・6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
+      "・2025 年 11 月から 6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
       "・2026 年夏の長期インターン（臨地実務実習）では、自治体の業務で使う、衛星写真から土地・家屋の変化を検出する AI システムを、第三者の立場で検証しました。「変化の見落としを限りなくゼロにする」という業務の目標から評価の方法を決め、16 通りの構成を比べて、後任が使える配布用のプログラムと引継ぎ資料を整えました。",
       "・大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
       "・塾講師のアルバイトでは、授業に集中できない生徒の原因を対話から探り、塾長と方針をすり合わせて、学習に向かう姿勢を改善しました。",
@@ -66,7 +66,7 @@ const profile: Translated<{
       "What I care about most is listening for what users really struggle with, turning it into requirements, delivering a working system and continuing to improve it in operation.",
       "",
       "- I started FMS, a timetable and assignment app for students, after classmates told me they kept missing deadlines because announcements were on Slack and assignments were on the LMS. I gathered requirements by asking friends how they actually work, and since release I have kept improving it based on their feedback without interrupting features in use.",
-      "- During a six-month internship, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
+      "- During a six-month internship starting in November 2025, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
       "- In a long-term internship in summer 2026, I independently validated an AI system that detects changes to land and buildings in satellite images for a local government's work. I chose how to evaluate it from the business goal of missing as few changes as possible, compared 16 configurations, and prepared a ready-to-run package and handover documents for my successors.",
       "- Through my university, a talent agency asked us to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
       "- As a cram school tutor, I talked with a student who could not focus in class to find the cause, agreed on a new approach with the school director, and helped the student build better study habits.",
@@ -88,13 +88,13 @@ const highlights: Translated<{
   {
     ja: {
       title: "基礎を体系的に身につけている",
-      body: "応用情報技術者試験と基本情報技術者試験に合格し、今はデータベーススペシャリスト試験に向けて勉強しています。授業で Python・C・C++・JavaScript・MySQL を、独学で TypeScript・Java を学び、AtCoder で論理的に考える力を鍛えています。身につけた基礎は、このサイトや制作物の設計に生かしています。",
+      body: "2025 年 3 月に基本情報技術者試験、7 月に応用情報技術者試験に合格し、今はデータベーススペシャリスト試験に向けて勉強しています。授業で Python・C・C++・JavaScript・MySQL を、独学で TypeScript・Java を学び、AtCoder で論理的に考える力を鍛えています。身につけた基礎は、このサイトや制作物の設計に生かしています。",
       linkLabel: null,
       linkUrl: null,
     },
     en: {
       title: "A solid, systematic foundation",
-      body: "I have passed Japan's Applied Information Technology Engineer and Fundamental Information Technology Engineer examinations and am now studying for the Database Specialist Examination. I learned Python, C, C++, JavaScript and MySQL in class and TypeScript and Java on my own, and I sharpen my logical thinking on AtCoder. I apply these fundamentals to the design of this site and my other projects.",
+      body: "I passed Japan's Fundamental Information Technology Engineer Examination in March 2025 and the Applied Information Technology Engineer Examination in July 2025, and am now studying for the Database Specialist Examination. I learned Python, C, C++, JavaScript and MySQL in class and TypeScript and Java on my own, and I sharpen my logical thinking on AtCoder. I apply these fundamentals to the design of this site and my other projects.",
       linkLabel: null,
       linkUrl: null,
     },
@@ -402,6 +402,31 @@ const careers = [
     startDate: date("2024-04-01"),
     // 卒業見込み（終了日が未来なら画面に「見込み」と表示される）
     endDate: date("2028-03-31"),
+  },
+  {
+    kind: "INTERNSHIP",
+    // 受け入れ先の名前は出さない（本人の希望）
+    text: {
+      ja: {
+        organization: "スポーツの動作解析を行う企業（長期インターン・週 3 日）",
+        title: "画像認識による競輪選手のペダリング解析",
+        description:
+          "物体検出モデル YOLO で、動画からクランクとペダルの動きを取り出し、データの欠けを補ってグラフにするプログラムを作成。数値から改善点を考察し、環境を用意しなくても使えるよう実行ファイルにして社内に配布した。",
+      },
+      en: {
+        organization:
+          "Sports motion analysis company (long-term internship, three days a week)",
+        title: "Analyzing keirin cyclists' pedaling with image recognition",
+        description:
+          "Built a program that uses the YOLO object detection model to track the crank and pedals in video, fill gaps in the data and plot the results. Drew improvement points from the numbers and packaged the tool as an executable so colleagues could use it without any setup.",
+      },
+    } satisfies Translated<{
+      organization: string;
+      title: string;
+      description: string | null;
+    }>,
+    startDate: date("2025-11-01"),
+    endDate: date("2026-04-30"),
   },
   {
     kind: "INTERNSHIP",

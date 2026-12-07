@@ -201,10 +201,9 @@ async function main() {
       await tx.career.deleteMany();
       await tx.profile.deleteMany();
 
-      // 古いカラム（name など）は #26 の contract で削除するまで日本語の内容も入れる
+      // 表示する内容はすべて翻訳テーブルに入れる（元のテーブルの古いカラムは使わない。#26）
       await tx.profile.create({
         data: {
-          ...profile.ja,
           translations: { create: toRows(profile) },
         },
       });
@@ -212,7 +211,6 @@ async function main() {
       for (const [i, highlight] of highlights.entries()) {
         await tx.highlight.create({
           data: {
-            ...highlight.ja,
             sortOrder: i,
             translations: { create: toRows(highlight) },
           },
@@ -231,7 +229,6 @@ async function main() {
       for (const [i, category] of skillCategories.entries()) {
         const created = await tx.skillCategory.create({
           data: {
-            name: category.name.ja.name,
             sortOrder: i,
             translations: { create: toRows<{ name: string }>(category.name) },
             skills: {
@@ -250,7 +247,6 @@ async function main() {
         await tx.project.create({
           data: {
             ...project,
-            ...text.ja,
             sortOrder: i,
             translations: { create: toRows(text) },
             skills: {
@@ -270,7 +266,6 @@ async function main() {
         await tx.career.create({
           data: {
             ...career,
-            ...text.ja,
             translations: { create: toRows(text) },
           },
         });

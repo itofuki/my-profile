@@ -5,11 +5,12 @@ import {
   defaultLocale,
   isLocale,
   localePath,
+  locales,
   type Locale,
 } from "@/lib/i18n/config";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getProfilePage } from "@/lib/queries/profile-page";
-import { repositoryUrl } from "@/lib/site";
+import { repositoryUrl, siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -32,6 +33,9 @@ const resolveLocale = async (params: Props["params"]): Promise<Locale> => {
   if (!isLocale(lang)) notFound();
   return lang;
 };
+
+// OGP の言語の書き方（言語_地域）
+const ogLocale: Record<Locale, string> = { ja: "ja_JP", en: "en_US" };
 
 const externalProps = (href: string) =>
   isExternalLink(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -57,12 +61,27 @@ export const generateMetadata = async ({
   const locale = await resolveLocale(params);
   const { profile } = await getProfilePage(locale);
   if (!profile) return {};
+  const title = `${profile.name} | Profile`;
+  const description = dictionaries[locale].meta.description(
+    profile.name,
+    profile.headline,
+  );
   return {
-    title: `${profile.name} | Profile`,
-    description: dictionaries[locale].meta.description(
-      profile.name,
-      profile.headline,
-    ),
+    title,
+    description,
+    // SNS や Slack でリンクを共有したときの表示。画像は同じフォルダの opengraph-image.tsx
+    openGraph: {
+      type: "profile",
+      title,
+      description,
+      url: localePath(locale),
+      siteName: new URL(siteUrl).host,
+      locale: ogLocale[locale],
+      alternateLocale: locales
+        .filter((l) => l !== locale)
+        .map((l) => ogLocale[l]),
+    },
+    twitter: { card: "summary_large_image", title, description },
     alternates: {
       canonical: localePath(locale),
       // 検索エンジンに、日本語版と英語版が同じ内容の別言語版であることを伝える
@@ -93,7 +112,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <div className="flex min-h-screen justify-center bg-zinc-50 dark:bg-black">
-      <main className="flex w-full max-w-3xl flex-col gap-16 bg-white px-8 py-20 sm:px-16 dark:bg-black">
+      <main className="flex w-full max-w-3xl flex-col gap-16 bg-white px-6 py-16 sm:px-16 sm:py-20 dark:bg-black">
         {/* 最初の画面：誰で、何が強みかを一目で伝える */}
         <header className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
@@ -104,12 +123,12 @@ export default async function Home({ params }: Props) {
               href={localePath(otherLocale)}
               hrefLang={otherLocale}
               lang={otherLocale}
-              className="text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-800 dark:hover:text-zinc-200"
+              className="py-1 text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-800 dark:hover:text-zinc-200"
             >
               {dict.nav.switchLanguage}
             </a>
           </div>
-          <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
             {profile.headline}
           </h1>
           {profile.location && (
@@ -152,7 +171,7 @@ export default async function Home({ params }: Props) {
                   {t.linkUrl && t.linkLabel && (
                     <a
                       href={t.linkUrl}
-                      className="self-start text-sm font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300"
+                      className="self-start py-1 text-sm font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300"
                       {...externalProps(t.linkUrl)}
                     >
                       {t.linkLabel} →
@@ -227,7 +246,7 @@ export default async function Home({ params }: Props) {
                     {project.url && (
                       <a
                         href={project.url}
-                        className="underline underline-offset-4"
+                        className="py-1 underline underline-offset-4"
                         {...externalProps(project.url)}
                       >
                         {dict.project.site}
@@ -236,7 +255,7 @@ export default async function Home({ params }: Props) {
                     {project.repoUrl && (
                       <a
                         href={project.repoUrl}
-                        className="underline underline-offset-4"
+                        className="py-1 underline underline-offset-4"
                         {...externalProps(project.repoUrl)}
                       >
                         {dict.project.repository}
@@ -281,7 +300,7 @@ export default async function Home({ params }: Props) {
           <p>{dict.footer.poweredBy}</p>
           <a
             href={repositoryUrl}
-            className="self-start underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300"
+            className="self-start py-1 underline underline-offset-4 hover:text-zinc-700 dark:hover:text-zinc-300"
             {...externalProps(repositoryUrl)}
           >
             {dict.footer.source}

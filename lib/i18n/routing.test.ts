@@ -24,4 +24,15 @@ describe("resolveRoute", () => {
     });
     expect(resolveRoute("/jam")).toEqual({ type: "rewrite", path: "/ja/jam" });
   });
+
+  it("OGP 画像やアイコンは転送も書き換えもしない", () => {
+    expect(resolveRoute("/ja/opengraph-image")).toEqual({ type: "next" });
+    expect(resolveRoute("/en/opengraph-image")).toEqual({ type: "next" });
+    expect(resolveRoute("/apple-icon")).toEqual({ type: "next" });
+    // 名前が似ているだけのページは対象外
+    expect(resolveRoute("/ja/opengraph")).toEqual({
+      type: "redirect",
+      path: "/opengraph",
+    });
+  });
 });

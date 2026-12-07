@@ -132,6 +132,7 @@ app/[lang]/       画面（App Router）。lang は ja / en
 proxy.ts          言語ごとの URL の振り分け
 app/generated/    Prisma Client（自動生成・git 管理外）
 lib/db.ts         PrismaClient を作る関数（seed などのスクリプト用）
+lib/og/           OGP 画像用のフォントの取得
 lib/prisma.ts     アプリ用の PrismaClient（サーバー側でのみ使う）
 lib/queries/      画面ごとのデータ取得
 lib/i18n/         言語の設定、画面の文言の辞書、翻訳の選び方

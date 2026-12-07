@@ -48,6 +48,7 @@ const profile: Translated<{
       "",
       "・学生向けの時間割・課題管理アプリ FMS は、「連絡は Slack、課題は LMS と情報が分かれていて、提出を忘れてしまう」という同級生の声から作り始めました。友人に普段の使い方を聞いて回って要件をまとめ、リリース後も利用者の声を元に、動いている機能を止めずに改善を続けています。",
       "・6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
+      "・2026 年夏の長期インターン（臨地実務実習）では、自治体の業務で使う、衛星写真から土地・家屋の変化を検出する AI システムを、第三者の立場で検証しました。「変化の見落としを限りなくゼロにする」という業務の目標から評価の方法を決め、16 通りの構成を比べて、後任が使える配布用のプログラムと引継ぎ資料を整えました。",
       "・大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
       "・塾講師のアルバイトでは、授業に集中できない生徒の原因を対話から探り、塾長と方針をすり合わせて、学習に向かう姿勢を改善しました。",
       "",
@@ -66,6 +67,7 @@ const profile: Translated<{
       "",
       "- I started FMS, a timetable and assignment app for students, after classmates told me they kept missing deadlines because announcements were on Slack and assignments were on the LMS. I gathered requirements by asking friends how they actually work, and since release I have kept improving it based on their feedback without interrupting features in use.",
       "- During a six-month internship, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
+      "- In a long-term internship in summer 2026, I independently validated an AI system that detects changes to land and buildings in satellite images for a local government's work. I chose how to evaluate it from the business goal of missing as few changes as possible, compared 16 configurations, and prepared a ready-to-run package and handover documents for my successors.",
       "- Through my university, a talent agency asked us to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
       "- As a cram school tutor, I talked with a student who could not focus in class to find the cause, agreed on a new approach with the school director, and helped the student build better study habits.",
       "",
@@ -401,6 +403,30 @@ const careers = [
     // 卒業見込み（終了日が未来なら画面に「見込み」と表示される）
     endDate: date("2028-03-31"),
   },
+  {
+    kind: "INTERNSHIP",
+    // 受け入れ先と自治体の名前は出さない（本人の希望）
+    text: {
+      ja: {
+        organization: "IT 企業（大学の臨地実務実習）",
+        title: "自治体向け AI システムの第三者検証",
+        description:
+          "衛星写真から土地・家屋の変化を検出する AI を、業務の目標（変化の見落としを限りなくゼロにする）に照らして検証。約 4,000 件の正解データで 16 通りの構成を比べ、運用の提案、配布用のプログラム、引継ぎ資料をまとめた。",
+      },
+      en: {
+        organization: "IT company (university practicum)",
+        title: "Independent validation of an AI system for a local government",
+        description:
+          "Validated an AI that detects changes to land and buildings in satellite images against the business goal of missing as few changes as possible. Compared 16 configurations on about 4,000 labeled parcels and delivered recommendations for operation, a ready-to-run package and handover documents.",
+      },
+    } satisfies Translated<{
+      organization: string;
+      title: string;
+      description: string | null;
+    }>,
+    startDate: date("2026-08-24"),
+    endDate: date("2026-10-16"),
+  },
 ] as const;
 
 async function main() {
@@ -487,7 +513,13 @@ async function main() {
         await tx.career.create({
           data: {
             ...career,
-            translations: { create: toRows(text) },
+            translations: {
+              create: toRows<{
+                organization: string;
+                title: string;
+                description: string | null;
+              }>(text),
+            },
           },
         });
       }

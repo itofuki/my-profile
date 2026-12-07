@@ -49,6 +49,11 @@ const ja = {
   },
   empty:
     "プロフィールが登録されていません。npm run db:seed を実行してください。",
+  notFound: {
+    title: "ページが見つかりません",
+    body: "お探しのページは存在しないか、移動した可能性があります。",
+    backHome: "トップページへ戻る",
+  },
 };
 
 export type Dictionary = typeof ja;
@@ -95,6 +100,11 @@ const en: Dictionary = {
       `Profile of ${name}, ${headline}`,
   },
   empty: "No profile has been registered. Run npm run db:seed.",
+  notFound: {
+    title: "Page not found",
+    body: "The page you are looking for does not exist or may have moved.",
+    backHome: "Back to the top page",
+  },
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { ja, en };

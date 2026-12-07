@@ -220,6 +220,11 @@ export default async function Home({ params }: Props) {
                   <p className="text-zinc-700 dark:text-zinc-300">
                     {project.t.summary}
                   </p>
+                  {project.t.description && (
+                    <p className="text-sm leading-7 whitespace-pre-line text-zinc-600 dark:text-zinc-400">
+                      {project.t.description}
+                    </p>
+                  )}
                   {project.skills.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
                       {project.skills.map((skill) => (

@@ -42,13 +42,37 @@ const profile: Translated<{
   ja: {
     name: "伊東颯紀",
     headline: "データ設計に強い SE（システムエンジニア）志望",
-    summary: "ここに自己紹介を書きます。",
+    summary: [
+      "東京国際工科専門職大学 情報工学科 AI 戦略コースの 3 年生です（2028 年 3 月卒業見込み）。",
+      "大切にしているのは、使う人が本当に困っていることを聞き取って要件にし、動くシステムとして届け、運用しながら育てることです。",
+      "",
+      "・学生向けの時間割・課題管理アプリ FMS は、「連絡は Slack、課題は LMS と情報が分かれていて、提出を忘れてしまう」という同級生の声から作り始めました。友人に普段の使い方を聞いて回って要件をまとめ、リリース後も利用者の声を元に、動いている機能を止めずに改善を続けています。",
+      "・6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
+      "・大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
+      "・塾講師のアルバイトでは、授業に集中できない生徒の原因を対話から探り、塾長と方針をすり合わせて、学習に向かう姿勢を改善しました。",
+      "",
+      "応用情報技術者試験に合格し、今はデータベーススペシャリスト試験に向けて勉強しています。お客さまの業務を支える、信頼されるシステムを作れる SE を目指しています。",
+      "",
+      "趣味は、行程を細かく計画して出かける国内旅行と、将棋です。",
+    ].join("\n"),
     location: "東京都",
   },
   en: {
     name: "Fuki Ito",
     headline: "Aspiring systems engineer with strong data design skills",
-    summary: "An introduction will go here.",
+    summary: [
+      "I am a third-year student in the AI Strategy Course of the Department of Information Technology at the International Professional University of Technology in Tokyo, graduating in March 2028.",
+      "What I care about most is listening for what users really struggle with, turning it into requirements, delivering a working system and continuing to improve it in operation.",
+      "",
+      "- I started FMS, a timetable and assignment app for students, after classmates told me they kept missing deadlines because announcements were on Slack and assignments were on the LMS. I gathered requirements by asking friends how they actually work, and since release I have kept improving it based on their feedback without interrupting features in use.",
+      "- During a six-month internship, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
+      "- Through my university, a talent agency asked us to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
+      "- As a cram school tutor, I talked with a student who could not focus in class to find the cause, agreed on a new approach with the school director, and helped the student build better study habits.",
+      "",
+      "I have passed the Applied Information Technology Engineer Examination and am now studying for the Database Specialist Examination. My goal is to become a systems engineer who builds trustworthy systems that support customers' work.",
+      "",
+      "In my free time I enjoy carefully planned trips around Japan and playing shogi.",
+    ].join("\n"),
     location: "Tokyo, Japan",
   },
 };
@@ -62,13 +86,13 @@ const highlights: Translated<{
   {
     ja: {
       title: "基礎を体系的に身につけている",
-      body: "応用情報技術者試験と基本情報技術者試験に合格しています。授業で Python・C・C++・JavaScript・MySQL を、独学で TypeScript・Java を学び、身につけた基礎を、このサイトや制作物の設計に生かしています。",
+      body: "応用情報技術者試験と基本情報技術者試験に合格し、今はデータベーススペシャリスト試験に向けて勉強しています。授業で Python・C・C++・JavaScript・MySQL を、独学で TypeScript・Java を学び、AtCoder で論理的に考える力を鍛えています。身につけた基礎は、このサイトや制作物の設計に生かしています。",
       linkLabel: null,
       linkUrl: null,
     },
     en: {
       title: "A solid, systematic foundation",
-      body: "I have passed Japan's Applied Information Technology Engineer and Fundamental Information Technology Engineer examinations. I learned Python, C, C++, JavaScript and MySQL in class and TypeScript and Java on my own, and I apply these fundamentals to the design of this site and my other projects.",
+      body: "I have passed Japan's Applied Information Technology Engineer and Fundamental Information Technology Engineer examinations and am now studying for the Database Specialist Examination. I learned Python, C, C++, JavaScript and MySQL in class and TypeScript and Java on my own, and I sharpen my logical thinking on AtCoder. I apply these fundamentals to the design of this site and my other projects.",
       linkLabel: null,
       linkUrl: null,
     },
@@ -76,14 +100,14 @@ const highlights: Translated<{
   {
     ja: {
       title: "使う人の業務に合わせて、設計から運用まで作る",
-      body: "FMS では、学生が毎日確認する時間割・課題の締め切り・出席率を 1 つの画面にまとめました。大学の出席の基準から「あと何回休めるか」を計算する、LMS のログインが切れても前回の内容で表示を続けるなど、実際の使い方に合わせて設計し、通知の定期実行やマイグレーションによる改修まで続けています。",
+      body: "FMS では、同級生に普段の使い方を聞いて回って要件を整理し、学生が毎日確認する時間割・課題の締め切り・出席率を 1 つの画面にまとめました。大学の出席の基準から「あと何回休めるか」を計算する、LMS のログインが切れても前回の内容で表示を続けるなど、実際の使い方に合わせて設計し、通知の定期実行やマイグレーションによる改修まで続けています。",
       linkLabel: "FMS のリポジトリを見る",
       linkUrl: githubRepo("FMS"),
     },
     en: {
       title:
         "Designing around how people actually work, from design to operation",
-      body: "FMS brings the timetable, assignment deadlines and attendance rates that students check every day onto one screen. It calculates how many more classes a student can miss under the university's attendance rules and keeps showing the last data when the LMS sign-in expires. I designed it around real use and keep operating it, from scheduled notifications to schema changes through migrations.",
+      body: "For FMS, I gathered requirements by asking classmates how they actually work, and brought the timetable, assignment deadlines and attendance rates they check every day onto one screen. It calculates how many more classes a student can miss under the university's attendance rules and keeps showing the last data when the LMS sign-in expires. I designed it around real use and keep operating it, from scheduled notifications to schema changes through migrations.",
       linkLabel: "View the FMS repository",
       linkUrl: githubRepo("FMS"),
     },
@@ -142,6 +166,7 @@ const skillCategories = [
       { name: "Prisma", level: "INTERMEDIATE" },
       { name: "Supabase", level: "INTERMEDIATE" },
       { name: "MySQL", level: "BEGINNER" },
+      { name: "MariaDB", level: "INTERMEDIATE" },
     ],
   },
   {
@@ -149,7 +174,9 @@ const skillCategories = [
     skills: [
       { name: "TypeScript", level: "INTERMEDIATE" },
       { name: "Node.js", level: "INTERMEDIATE" },
+      { name: "Express", level: "INTERMEDIATE" },
       { name: "Java", level: "BEGINNER" },
+      { name: "Linux", level: "BEGINNER" },
     ],
   },
   {

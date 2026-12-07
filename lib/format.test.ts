@@ -36,6 +36,7 @@ describe("formatPeriod", () => {
       formatPeriod(
         new Date("2024-04-01T00:00:00Z"),
         new Date("2028-03-31T00:00:00Z"),
+        "ja",
         now,
       ),
     ).toBe("2024年4月 〜 2028年3月（見込み）");
@@ -47,6 +48,7 @@ describe("formatPeriod", () => {
       formatPeriod(
         new Date("2024-04-01T00:00:00Z"),
         new Date("2028-03-31T00:00:00Z"),
+        "ja",
         now,
       ),
     ).toBe("2024年4月 〜 2028年3月");
@@ -56,5 +58,26 @@ describe("formatPeriod", () => {
     expect(formatPeriod(new Date("2024-04-01T00:00:00Z"), null)).toBe(
       "2024年4月 〜 現在",
     );
+  });
+});
+
+describe("英語", () => {
+  const now = new Date("2026-12-07T00:00:00Z");
+
+  it("年月を「Apr 2024」の形にする", () => {
+    expect(formatYearMonth(new Date("2024-04-01T00:00:00Z"), "en")).toBe(
+      "Apr 2024",
+    );
+  });
+
+  it("期間と「Present」「(expected)」", () => {
+    const start = new Date("2024-04-01T00:00:00Z");
+    expect(formatPeriod(start, null, "en", now)).toBe("Apr 2024 – Present");
+    expect(
+      formatPeriod(start, new Date("2028-03-31T00:00:00Z"), "en", now),
+    ).toBe("Apr 2024 – Mar 2028 (expected)");
+    expect(
+      formatPeriod(start, new Date("2025-03-31T00:00:00Z"), "en", now),
+    ).toBe("Apr 2024 – Mar 2025");
   });
 });

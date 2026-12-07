@@ -58,9 +58,13 @@ export const getProfilePage = cache(async (locale: Locale) => {
         orderBy: [{ sortOrder: "asc" }, { startedOn: "desc" }],
         include: {
           translations,
+          // スキルの一覧と同じ順（分類の順 → 分類の中の順）で並べる
           skills: {
             include: { skill: true },
-            orderBy: { skill: { sortOrder: "asc" } },
+            orderBy: [
+              { skill: { category: { sortOrder: "asc" } } },
+              { skill: { sortOrder: "asc" } },
+            ],
           },
         },
       }),

@@ -7,7 +7,7 @@ import "server-only";
  * ビルド時に 1 回だけ実行される（ページと同じく静的生成）。
  */
 export const loadGoogleFont = async (
-  family: "Noto Sans JP" | "Geist Mono",
+  family: "Noto Sans JP",
   weight: 400 | 700,
   text: string,
 ) => {

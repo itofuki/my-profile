@@ -52,3 +52,12 @@ export const formatPeriod = (
   const suffix = end.getTime() > now.getTime() ? period.expected : "";
   return `${from}${separator}${formatYearMonth(end, locale)}${suffix}`;
 };
+
+/** Chrome ウェブストアのページかどうか（リンクの文言を「サイト」から変えるため） */
+export const isChromeWebStore = (href: string): boolean => {
+  try {
+    return new URL(href).hostname === "chromewebstore.google.com";
+  } catch {
+    return false;
+  }
+};

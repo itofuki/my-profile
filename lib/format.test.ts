@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPeriod,
   formatYearMonth,
+  isChromeWebStore,
   isExternalLink,
   toSitePath,
 } from "./format";
@@ -106,5 +107,18 @@ describe("英語", () => {
     expect(
       formatPeriod(start, new Date("2025-03-31T00:00:00Z"), "en", now),
     ).toBe("Apr 2024 – Mar 2025");
+  });
+});
+
+describe("isChromeWebStore", () => {
+  it("Chrome ウェブストアのページを見分ける", () => {
+    expect(
+      isChromeWebStore("https://chromewebstore.google.com/detail/x/abc"),
+    ).toBe(true);
+    expect(isChromeWebStore("https://fms-iput.app")).toBe(false);
+    expect(
+      isChromeWebStore("https://chromewebstore.google.com.evil.example/"),
+    ).toBe(false);
+    expect(isChromeWebStore("/db")).toBe(false);
   });
 });

@@ -1,0 +1,50 @@
+# 依存パッケージを週 1 回、自動で更新する PR を作る
+# マイナー・パッチはまとめて 1 つの PR にし、メジャー版は個別の PR にする（確かめてから上げる）
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    labels:
+      - infra
+    commit-message:
+      prefix: "依存の更新"
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      # 版をそろえる必要があるものは、メジャー版もまとめて上げる
+      prisma:
+        patterns:
+          - prisma
+          - "@prisma/*"
+        update-types:
+          - major
+      next:
+        patterns:
+          - next
+          - eslint-config-next
+        update-types:
+          - major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    labels:
+      - infra
+    commit-message:
+      prefix: "CI の更新"
+    groups:
+      actions:
+        patterns:
+          - "*"

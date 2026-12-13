@@ -29,10 +29,11 @@ const ja = {
     // 経歴の「期間」と「種類（学歴など）」の区切り
     kindSeparator: "・",
   },
+  // 段階は「どのくらいできるか」ではなく「どう使ってきたか」で書く（言い過ぎないように）
   skillLevel: {
-    BEGINNER: "入門",
-    INTERMEDIATE: "実務レベル",
-    ADVANCED: "得意",
+    BEGINNER: "学習中",
+    INTERMEDIATE: "制作で使用",
+    ADVANCED: "よく使う",
     EXPERT: "専門",
   } satisfies Record<SkillLevel, string>,
   careerKind: {
@@ -127,9 +128,9 @@ const en: Dictionary = {
     kindSeparator: " · ",
   },
   skillLevel: {
-    BEGINNER: "Beginner",
-    INTERMEDIATE: "Intermediate",
-    ADVANCED: "Advanced",
+    BEGINNER: "Learning",
+    INTERMEDIATE: "Used in projects",
+    ADVANCED: "Used often",
     EXPERT: "Expert",
   },
   careerKind: {

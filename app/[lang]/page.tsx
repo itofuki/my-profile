@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPeriod } from "@/lib/format";
+import { formatPeriod, toSitePath } from "@/lib/format";
 import {
   defaultLocale,
   isLocale,
@@ -118,21 +118,21 @@ export default async function Home({ params }: Props) {
             <p className="text-sm text-zinc-500">{profile.location}</p>
           )}
           <nav className="flex flex-wrap gap-3 text-sm font-medium">
-            {/* 採用担当にいちばん見てほしいページなので、最も目立つボタンにする */}
-            <a
-              href={localePath(locale, "/db")}
-              className="rounded-full bg-sky-700 px-5 py-2.5 text-white transition-colors hover:bg-sky-800 dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400"
-            >
-              {dict.nav.dbDesign} →
-            </a>
+            {/* 最初に強みの全体を見てもらい、DB 設計はその根拠の 1 つとして続ける */}
             {highlights.length > 0 && (
               <a
                 href="#strengths"
-                className="rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+                className="rounded-full bg-sky-700 px-5 py-2.5 text-white transition-colors hover:bg-sky-800 dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400"
               >
-                {dict.nav.strengths}
+                {dict.nav.strengths} ↓
               </a>
             )}
+            <a
+              href={localePath(locale, "/db")}
+              className="rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+            >
+              {dict.nav.dbDesign}
+            </a>
             {links.map((link) => (
               <a
                 key={link.id}
@@ -160,7 +160,7 @@ export default async function Home({ params }: Props) {
                   </p>
                   {t.linkUrl && t.linkLabel && (
                     <a
-                      href={t.linkUrl}
+                      href={toSitePath(t.linkUrl)}
                       className="self-start py-1 text-sm font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300"
                       {...externalProps(t.linkUrl)}
                     >

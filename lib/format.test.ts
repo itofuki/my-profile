@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatPeriod, formatYearMonth, isExternalLink } from "./format";
+import {
+  formatPeriod,
+  formatYearMonth,
+  isExternalLink,
+  toSitePath,
+} from "./format";
+import { siteUrl } from "./site";
 
 describe("isExternalLink", () => {
   it("http/https の URL は外部リンク", () => {
@@ -10,6 +16,27 @@ describe("isExternalLink", () => {
   it("サイト内のパスや mailto は外部リンクではない", () => {
     expect(isExternalLink("/about")).toBe(false);
     expect(isExternalLink("mailto:me@example.com")).toBe(false);
+  });
+
+  it("このサイトの URL は外部リンクではない", () => {
+    expect(isExternalLink(`${siteUrl}/db`)).toBe(false);
+    expect(isExternalLink(`${siteUrl}.evil.example/db`)).toBe(true);
+  });
+});
+
+describe("toSitePath", () => {
+  it("このサイトの URL をサイト内のパスにする", () => {
+    expect(toSitePath(`${siteUrl}/en/db`)).toBe("/en/db");
+    expect(toSitePath(siteUrl)).toBe("/");
+  });
+
+  it("ほかのサイトの URL はそのまま", () => {
+    expect(toSitePath("https://github.com/itofuki")).toBe(
+      "https://github.com/itofuki",
+    );
+    expect(toSitePath(`${siteUrl}.evil.example/db`)).toBe(
+      `${siteUrl}.evil.example/db`,
+    );
   });
 });
 

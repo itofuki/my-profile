@@ -21,6 +21,7 @@ const ja = {
   },
   project: {
     site: "サイト",
+    chromeWebStore: "Chrome ウェブストア",
     repository: "リポジトリ",
   },
   period: {
@@ -129,6 +130,7 @@ const en: Dictionary = {
   },
   project: {
     site: "Website",
+    chromeWebStore: "Chrome Web Store",
     repository: "Repository",
   },
   period: {

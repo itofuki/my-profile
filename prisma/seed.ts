@@ -317,7 +317,7 @@ const projects = [
       summary: string;
       description: string | null;
     }>,
-    url: null,
+    url: "https://chromewebstore.google.com/detail/lms-deadline-badge-assign/nbdnagfefonadciimfgglcfdnackffcp",
     repoUrl: githubRepo("lms-deadline-badge"),
     startedOn: date("2026-12-05"),
     endedOn: null,
@@ -351,7 +351,7 @@ const projects = [
       summary: string;
       description: string | null;
     }>,
-    url: null,
+    url: "https://chromewebstore.google.com/detail/totp-autofill-2fa-code-fi/njoidnfajmpdanoolokbadcndbknhccc",
     repoUrl: githubRepo("totp-autofill"),
     startedOn: date("2026-12-03"),
     endedOn: null,

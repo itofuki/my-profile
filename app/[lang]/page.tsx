@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPeriod, toSitePath } from "@/lib/format";
+import { formatPeriod, isChromeWebStore, toSitePath } from "@/lib/format";
 import {
   defaultLocale,
   isLocale,
@@ -244,7 +244,9 @@ export default async function Home({ params }: Props) {
                         className="py-1 underline underline-offset-4"
                         {...externalProps(project.url)}
                       >
-                        {dict.project.site}
+                        {isChromeWebStore(project.url)
+                          ? dict.project.chromeWebStore
+                          : dict.project.site}
                       </a>
                     )}
                     {project.repoUrl && (

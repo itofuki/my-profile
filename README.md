@@ -110,6 +110,14 @@ npm run test:db
 - アプリのサーバー（Vercel Functions）は DB と同じシンガポール（`sin1`）で動かす（`vercel.json`）。Neon には東京リージョンがないため、日本から近いシンガポールに両方をそろえ、ページの表示ごとに発生する DB との往復を短くしている
 - Prisma CLI は `DATABASE_URL_UNPOOLED` があればそちらを使う（接続プーラー経由ではマイグレーションのロックが使えないため）。アプリは `DATABASE_URL` を使う
 
+### 依存パッケージの更新
+
+- Dependabot が毎週月曜に、更新の PR を作る（`.github/dependabot.yml`）
+  - マイナー版・パッチ版は 1 つの PR にまとめる。メジャー版は個別の PR（Prisma と Next.js は関係するパッケージをまとめる）
+  - GitHub Actions も同じく毎週更新する
+- 更新の PR も、CI とプレビューのデプロイが通ってからマージする。メジャー版はリリースノートを読んでから上げる
+- `package.json` の `overrides`：Prisma の CLI が使う `effect` を、脆弱性が直った版にしている。Prisma 自体が直った版を使うようになったら外す
+
 ## npm scripts
 
 | コマンド                          | 内容                                                              |

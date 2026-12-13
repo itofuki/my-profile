@@ -18,9 +18,6 @@ const prisma = createPrismaClient();
 
 const date = (s: string) => new Date(`${s}T00:00:00Z`);
 
-// ソースコード中のファイルへのリンク
-const sourceUrl = (path: string) => `${repositoryUrl}/blob/main/${path}`;
-
 // 自分の GitHub のリポジトリ
 const githubRepo = (name: string) => `https://github.com/itofuki/${name}`;
 
@@ -41,12 +38,13 @@ const profile: Translated<{
 }> = {
   ja: {
     name: "伊東颯紀",
-    headline: "データ設計に強い SE（システムエンジニア）志望",
+    headline: "使う人の声を聞き、運用まで支える SE 志望",
     summary: [
       "東京国際工科専門職大学 情報工学科 AI 戦略コースの 3 年生です（2028 年 3 月卒業見込み）。",
-      "大切にしているのは、使う人が本当に困っていることを聞き取って要件にし、動くシステムとして届け、運用しながら育てることです。",
+      "大切にしているのは、使う人が本当に困っていることを聞き取って要件にし、動くシステムとして届け、運用しながら育てることです。チームでは全体を見渡し、メンバーの状況に合わせて進め方を変えて、認識のずれを早めに解消するよう心がけています。",
       "",
       "・学生向けの時間割・課題管理アプリ FMS は、「連絡は Slack、課題は LMS と情報が分かれていて、提出を忘れてしまう」という同級生の声から作り始めました。友人に普段の使い方を聞いて回って要件をまとめ、リリース後も利用者の声を元に、動いている機能を止めずに改善を続けています。",
+      "・産学連携の「地域共創デザイン実習」では、ハワイで開かれるサッカーイベント「Pacific Rim Cup」の社会的価値を算出するチームで、リーダーを務めました。考え方の違うメンバーをまとめ、分析の結果をクライアントへ提案・発表するところまでやり遂げました。",
       "・2025 年 11 月から 6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
       "・2026 年夏の長期インターン（臨地実務実習）では、自治体の業務で使う、衛星写真から土地・家屋の変化を検出する AI システムを、第三者の立場で検証しました。「変化の見落としを限りなくゼロにする」という業務の目標から評価の方法を決め、16 通りの構成を比べて、後任が使える配布用のプログラムと引継ぎ資料を整えました。",
       "・大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
@@ -60,12 +58,14 @@ const profile: Translated<{
   },
   en: {
     name: "Fuki Ito",
-    headline: "Aspiring systems engineer with strong data design skills",
+    headline:
+      "Aspiring systems engineer who turns users' needs into systems and keeps them running",
     summary: [
       "I am a third-year student in the AI Strategy Course of the Department of Information Technology at the International Professional University of Technology in Tokyo, graduating in March 2028.",
-      "What I care about most is listening for what users really struggle with, turning it into requirements, delivering a working system and continuing to improve it in operation.",
+      "What I care about most is listening for what users really struggle with, turning it into requirements, delivering a working system and continuing to improve it in operation. In a team, I try to keep the whole picture in view, adapt how we work to each member's situation and clear up misunderstandings early.",
       "",
       "- I started FMS, a timetable and assignment app for students, after classmates told me they kept missing deadlines because announcements were on Slack and assignments were on the LMS. I gathered requirements by asking friends how they actually work, and since release I have kept improving it based on their feedback without interrupting features in use.",
+      "- In the Regional Co-Creation Design Practicum, an industry–academia project, I led a team that estimated the social value of the Pacific Rim Cup, a soccer event held in Hawaii. I brought together members with different views and saw the project through to proposing and presenting our analysis to the client.",
       "- During a six-month internship starting in November 2025, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
       "- In a long-term internship in summer 2026, I independently validated an AI system that detects changes to land and buildings in satellite images for a local government's work. I chose how to evaluate it from the business goal of missing as few changes as possible, compared 16 configurations, and prepared a ready-to-run package and handover documents for my successors.",
       "- Through my university, a talent agency asked us to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
@@ -116,30 +116,44 @@ const highlights: Translated<{
   },
   {
     ja: {
-      title: "品質は、テストと仕組みで守る",
-      body: "画面の入力チェックだけに頼らず、不正なデータは DB の制約で拒否する設計にしています。制約が実際に効くことを SQL のテストで確かめ、変更のたびに CI でフォーマット・静的解析・型チェック・テストを自動で実行しています。",
-      linkLabel: "テストを見る",
-      linkUrl: sourceUrl("tests/db/constraints.db.test.ts"),
+      title: "チームをまとめ、最後までやり遂げる",
+      body: "地域共創デザイン実習ではリーダーとして、考え方の違うメンバーの間に立ちました。発言が少ない人には意見を求め、議論が白熱したときは進行役として論点を整理し、クライアントへの提案・発表までやり遂げました。塾講師のアルバイトでも、生徒の様子をこまめに報告し、わからないことは先に同僚へ相談して、ミスを未然に防ぐようにしています。",
+      linkLabel: null,
+      linkUrl: null,
     },
     en: {
-      title: "Quality protected by tests and automation",
-      body: "Instead of relying only on input checks in the UI, invalid data is rejected by database constraints. SQL tests confirm that each constraint actually works, and on every change CI automatically runs formatting checks, linting, type checking and tests.",
-      linkLabel: "View the tests",
-      linkUrl: sourceUrl("tests/db/constraints.db.test.ts"),
+      title: "Bringing a team together and seeing work through",
+      body: "As team leader in the Regional Co-Creation Design Practicum, I worked between members with different views. I asked quieter members for their opinions, organized the discussion when it got heated, and saw the project through to our proposal and presentation to the client. As a cram school tutor, I report on students regularly and check with colleagues before acting when I am unsure, to prevent mistakes before they happen.",
+      linkLabel: null,
+      linkUrl: null,
     },
   },
   {
     ja: {
-      title: "止めずに移行し、運用し続ける",
-      body: "英語対応でデータの持ち方を変えたときは、移行を 3 段階に分け、公開中のサイトを一度も止めずに切り替えました。デプロイ時に DB へ接続できなかった障害では、原因を調べて記録し、再試行の仕組みを入れて再発を防いでいます。",
-      linkLabel: "障害の記録を見る",
-      linkUrl: `${repositoryUrl}/issues/36`,
+      title: "業務の目標から、データと AI で確かめる",
+      body: "臨地実務実習では、衛星写真から土地・家屋の変化を検出する AI システムを、「変化の見落としを限りなくゼロにする」という業務の目標から評価の方法を決めて検証し、16 通りの構成を比べました。長期インターンでは YOLO で競輪選手のペダリング動作を数値にし、授業ではリッジ回帰で生活習慣から学力を予測するモデルを作って精度を評価しました。",
+      linkLabel: null,
+      linkUrl: null,
     },
     en: {
-      title: "Migrating without downtime and keeping systems running",
-      body: "When English support changed how data is stored, I split the migration into three steps and switched over without ever taking the live site down. When a deployment failed because it could not reach the database, I investigated, recorded the cause and added retries to prevent it from happening again.",
-      linkLabel: "View the incident record",
-      linkUrl: `${repositoryUrl}/issues/36`,
+      title: "Checking with data and AI, starting from the business goal",
+      body: "In my practicum, I validated an AI system that detects changes to land and buildings in satellite images, choosing how to evaluate it from the business goal of missing as few changes as possible, and compared 16 configurations. In an internship I turned keirin cyclists' pedaling into numbers with YOLO, and in class I built a ridge regression model that predicts academic performance from lifestyle habits and evaluated its accuracy.",
+      linkLabel: null,
+      linkUrl: null,
+    },
+  },
+  {
+    ja: {
+      title: "品質と安定した運用を、仕組みで守る",
+      body: "このサイトでは、不正なデータを DB の制約で拒否し、制約が効くことを SQL のテストで確かめています。変更のたびに CI でテストとビルドを自動で実行し、データの持ち方を変えたときは移行を 3 段階に分けて、公開中のサイトを止めずに切り替えました。障害が起きたときは原因を記録し、再発を防ぐ仕組みを入れています。",
+      linkLabel: "DB 設計とテストを見る",
+      linkUrl: `${siteUrl}/db`,
+    },
+    en: {
+      title: "Protecting quality and stable operation with automation",
+      body: "On this site, database constraints reject invalid data, and SQL tests confirm that each constraint works. CI runs the tests and the build on every change. When I changed how data is stored, I split the migration into three steps and switched over without taking the live site down. When an incident happens, I record the cause and add safeguards so it does not happen again.",
+      linkLabel: "View the database design and tests",
+      linkUrl: `${siteUrl}/en/db`,
     },
   },
   {

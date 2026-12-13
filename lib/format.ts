@@ -1,9 +1,20 @@
 import { defaultLocale, type Locale } from "@/lib/i18n/config";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { siteUrl } from "@/lib/site";
 
-/** 外部リンク（http/https）かどうか */
+/**
+ * このサイトの URL（https://itofuki.dev/...）をサイト内のパスにする。
+ * DB には絶対 URL しか入れられない（CHECK 制約）ので、表示のときに直す。
+ * プレビューや手元でも、そのサイトの中で移動できるようにするため。
+ */
+export const toSitePath = (href: string): string =>
+  href === siteUrl || href.startsWith(`${siteUrl}/`)
+    ? href.slice(siteUrl.length) || "/"
+    : href;
+
+/** 外部リンク（このサイト以外の http/https）かどうか */
 export const isExternalLink = (href: string): boolean =>
-  /^https?:\/\//.test(href);
+  /^https?:\/\//.test(toSitePath(href));
 
 const englishYearMonth = new Intl.DateTimeFormat("en-US", {
   year: "numeric",

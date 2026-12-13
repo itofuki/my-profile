@@ -49,6 +49,15 @@ const ja = {
   meta: {
     description: (name: string, headline: string) =>
       `${name}（${headline}）のプロフィール`,
+    // OGP 画像に並べる強み（トップの「強み」を短く言い換えたもの）
+    ogStrengths: [
+      "応用情報技術者 合格",
+      "要件から運用まで",
+      "チームでの推進",
+      "データと AI",
+      "品質と安定運用",
+      "安全と信頼",
+    ],
   },
   empty:
     "プロフィールが登録されていません。npm run db:seed を実行してください。",
@@ -146,6 +155,14 @@ const en: Dictionary = {
   meta: {
     description: (name: string, headline: string) =>
       `Profile of ${name}, ${headline}`,
+    ogStrengths: [
+      "Passed Applied IT Engineer Exam",
+      "Requirements to operation",
+      "Teamwork",
+      "Data & AI",
+      "Quality & operations",
+      "Security & trust",
+    ],
   },
   empty: "No profile has been registered. Run npm run db:seed.",
   db: {

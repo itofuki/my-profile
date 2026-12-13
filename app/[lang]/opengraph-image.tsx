@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { loadGoogleFont } from "@/lib/og/font";
 import { getProfilePage } from "@/lib/queries/profile-page";
 import { siteUrl } from "@/lib/site";
@@ -21,15 +22,6 @@ export const revalidate = 86400;
 
 const host = new URL(siteUrl).host;
 
-// このサイトが DB の制約で整合性を守っていることを、画像でも一目で伝える
-// （prisma/migrations/20261205064700_redesign_domain_model の排他制約と同じ内容）
-const sql = [
-  "ALTER TABLE career ADD CONSTRAINT career_education_no_overlap_excl",
-  "  EXCLUDE USING gist (",
-  "    kind WITH =, daterange(start_date, end_date, '[)') WITH &&",
-  "  ) WHERE (kind = 'EDUCATION');",
-];
-
 export default async function OpengraphImage({
   params,
 }: {
@@ -40,11 +32,12 @@ export default async function OpengraphImage({
   const { profile } = await getProfilePage(lang);
   const name = profile?.name ?? host;
   const headline = profile?.headline ?? "";
+  // 強みを DB に絞らず、いくつかの面から一目で伝える
+  const strengths = dictionaries[lang].meta.ogStrengths;
 
-  const [regular, bold, mono] = await Promise.all([
+  const [regular, bold] = await Promise.all([
     loadGoogleFont("Noto Sans JP", 400, `${host}${headline}`),
-    loadGoogleFont("Noto Sans JP", 700, name),
-    loadGoogleFont("Geist Mono", 400, sql.join("")),
+    loadGoogleFont("Noto Sans JP", 700, `${name}${strengths.join("")}`),
   ]);
 
   return new ImageResponse(
@@ -73,22 +66,21 @@ export default async function OpengraphImage({
           {headline}
         </div>
       </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          padding: "20px 28px",
-          borderRadius: 12,
-          background: "#f4f4f5",
-          color: "#52525b",
-          fontFamily: "Geist Mono",
-          fontSize: 21,
-          lineHeight: 1.5,
-        }}
-      >
-        {sql.map((line) => (
-          <div key={line} style={{ display: "flex", whiteSpace: "pre" }}>
-            {line}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+        {strengths.map((label) => (
+          <div
+            key={label}
+            style={{
+              display: "flex",
+              padding: "10px 22px",
+              borderRadius: 999,
+              background: "#e0f2fe",
+              color: "#075985",
+              fontSize: 26,
+              fontWeight: 700,
+            }}
+          >
+            {label}
           </div>
         ))}
       </div>
@@ -98,7 +90,6 @@ export default async function OpengraphImage({
       fonts: [
         { name: "Noto Sans JP", data: regular, weight: 400, style: "normal" },
         { name: "Noto Sans JP", data: bold, weight: 700, style: "normal" },
-        { name: "Geist Mono", data: mono, weight: 400, style: "normal" },
       ],
     },
   );

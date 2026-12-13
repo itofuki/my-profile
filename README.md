@@ -48,6 +48,11 @@ http://localhost:3000 を開きます。表示内容はすべて DB から取得
 
 本番ではページをビルド時に DB から作ります（静的生成）。そのため `npm run build` にも DB が必要です。
 
+## ドキュメント
+
+- [設計の判断の記録（ADR）](docs/adr/README.md)：PostgreSQL・Neon・Prisma を選んだ理由、DB の制約で整合性を守ること、翻訳テーブル、静的生成
+- [DB の運用](docs/db-operations.md)：マイグレーションの進め方（expand / contract）、バックアップと復元、接続とプーリング
+
 ## DB 設計
 
 テーブル名・カラム名は snake_case です。整合性はアプリではなく DB の制約で守ります。
@@ -149,4 +154,6 @@ lib/i18n/         言語の設定、画面の文言の辞書、翻訳の選び�
 lib/db-design/    DB 設計ページ（カタログを読む SQL、ER 図の配置、説明文）
 prisma/           スキーマ、マイグレーション、seed
 tests/db/         DB の制約のテスト
+docs/adr/         設計の判断の記録（ADR）
+docs/             DB の運用の手順と方針
 ```

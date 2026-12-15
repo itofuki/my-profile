@@ -6,8 +6,6 @@
  * 途中で失敗した場合はロールバックされ、元のデータが残る。
  *
  * 翻訳が必要な項目は { ja, en } の形で書き、*_translation テーブルに入れる（#26）。
- *
- * TODO(#12): キャッチコピー・自己紹介・スキルを自分の内容に書き換える
  */
 import "dotenv/config";
 import type { Locale } from "../app/generated/prisma/enums";
@@ -39,21 +37,15 @@ const profile: Translated<{
   ja: {
     name: "伊東颯紀",
     headline: "使う人の声を聞き、運用まで支える SE 志望",
+    // 自己紹介は人となりと方向性だけにし、具体的な経験は「強み」「制作物」「経歴」に任せる（#62）
     summary: [
       "東京国際工科専門職大学 情報工学科 AI 戦略コースの 3 年生です（2028 年 3 月卒業見込み）。",
       "大切にしているのは、使う人が本当に困っていることを聞き取って要件にし、動くシステムとして届け、運用しながら育てることです。チームでは全体を見渡し、メンバーの状況に合わせて進め方を変えて、認識のずれを早めに解消するよう心がけています。",
-      "",
-      "・学生向けの時間割・課題管理アプリ FMS は、「連絡は Slack、課題は LMS と情報が分かれていて、提出を忘れてしまう」という同級生の声から作り始めました。友人に普段の使い方を聞いて回って要件をまとめ、リリース後も利用者の声を元に、動いている機能を止めずに改善を続けています。",
-      "・産学連携の「地域共創デザイン実習」では、ハワイで開かれるサッカーイベント「Pacific Rim Cup」の社会的価値を算出するチームで、リーダーを務めました。考え方の違うメンバーをまとめ、分析の結果をクライアントへ提案・発表するところまでやり遂げました。",
-      "・2025 年 11 月から 6 か月の長期インターンでは、物体検出モデル YOLO で競輪選手のペダリング動作を解析するプログラムを作りました。動画のデータの欠けを補い、数値から改善点を考察するところまで担当し、環境を用意しなくても使えるよう実行ファイルにして社内に配布しました。",
-      "・2026 年夏の長期インターン（臨地実務実習）では、自治体の業務で使う、衛星写真から土地・家屋の変化を検出する AI システムを、第三者の立場で検証しました。「変化の見落としを限りなくゼロにする」という業務の目標から評価の方法を決め、16 通りの構成を比べて、後任が使える配布用のプログラムと引継ぎ資料を整えました。",
-      "・大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
-      "・塾講師のアルバイトでは、授業に集中できない生徒の原因を対話から探り、塾長と方針をすり合わせて、学習に向かう姿勢を改善しました。",
-      "",
+      // 開始時期の記録がないため、制作物ではなくここに書く
+      "授業・インターン・個人開発のほかに、大学を通じて芸能事務所から依頼を受け、タレント管理システムの DB 設計（ER 図）と API の開発を担当しています（現在は中断しており、再開する予定です）。",
       "応用情報技術者試験に合格し、今はデータベーススペシャリスト試験に向けて勉強しています。お客さまの業務を支える、信頼されるシステムを作れる SE を目指しています。",
-      "",
       "趣味は、行程を細かく計画して出かける国内旅行と、将棋です。",
-    ].join("\n"),
+    ].join("\n\n"),
     location: "東京都",
   },
   en: {
@@ -63,18 +55,10 @@ const profile: Translated<{
     summary: [
       "I am a third-year student in the AI Strategy Course of the Department of Information Technology at the International Professional University of Technology in Tokyo, graduating in March 2028.",
       "What I care about most is listening for what users really struggle with, turning it into requirements, delivering a working system and continuing to improve it in operation. In a team, I try to keep the whole picture in view, adapt how we work to each member's situation and clear up misunderstandings early.",
-      "",
-      "- I started FMS, a timetable and assignment app for students, after classmates told me they kept missing deadlines because announcements were on Slack and assignments were on the LMS. I gathered requirements by asking friends how they actually work, and since release I have kept improving it based on their feedback without interrupting features in use.",
-      "- In the Regional Co-Creation Design Practicum, an industry–academia project, I led a team that estimated the social value of the Pacific Rim Cup, a soccer event held in Hawaii. I brought together members with different views and saw the project through to proposing and presenting our analysis to the client.",
-      "- During a six-month internship starting in November 2025, I built a program that analyzes the pedaling of keirin cyclists with the YOLO object detection model. I filled gaps in the video data, drew improvement points from the numbers, and packaged the tool as an executable so colleagues could use it without any setup.",
-      "- In a long-term internship in summer 2026, I independently validated an AI system that detects changes to land and buildings in satellite images for a local government's work. I chose how to evaluate it from the business goal of missing as few changes as possible, compared 16 configurations, and prepared a ready-to-run package and handover documents for my successors.",
-      "- Through my university, a talent agency asked us to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
-      "- As a cram school tutor, I talked with a student who could not focus in class to find the cause, agreed on a new approach with the school director, and helped the student build better study habits.",
-      "",
+      "Besides coursework, internships and personal projects, a talent agency asked us through my university to build a talent management system; I am responsible for the database design (ER diagram) and the API. The project is currently paused and is expected to resume.",
       "I have passed the Applied Information Technology Engineer Examination and am now studying for the Database Specialist Examination. My goal is to become a systems engineer who builds trustworthy systems that support customers' work.",
-      "",
       "In my free time I enjoy carefully planned trips around Japan and playing shogi.",
-    ].join("\n"),
+    ].join("\n\n"),
     location: "Tokyo, Japan",
   },
 };

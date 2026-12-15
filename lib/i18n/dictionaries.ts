@@ -14,10 +14,10 @@ const ja = {
   },
   sections: {
     strengths: "強み",
-    about: "About",
-    skills: "Skills",
-    projects: "Projects",
-    career: "Career",
+    about: "自己紹介",
+    skills: "スキル",
+    projects: "制作物",
+    career: "経歴",
   },
   project: {
     site: "サイト",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   formatPeriod,
@@ -294,11 +295,29 @@ export default async function Home({ params }: Props) {
                   key={project.id}
                   className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 sm:p-5 dark:border-white/15"
                 >
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-lg font-semibold">{project.t.title}</h3>
-                    <span className="text-sm text-zinc-500">
-                      {formatPeriod(project.startedOn, project.endedOn, locale)}
-                    </span>
+                  <div className="flex items-start gap-4">
+                    {/* アイコンは見出しの飾りなので、読み上げない（alt=""） */}
+                    {project.iconPath && (
+                      <Image
+                        src={project.iconPath}
+                        alt=""
+                        width={48}
+                        height={48}
+                        className="size-12 shrink-0 rounded-xl object-contain"
+                      />
+                    )}
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-lg font-semibold">
+                        {project.t.title}
+                      </h3>
+                      <span className="text-sm text-zinc-500">
+                        {formatPeriod(
+                          project.startedOn,
+                          project.endedOn,
+                          locale,
+                        )}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-zinc-700 dark:text-zinc-300">
                     {project.t.summary}

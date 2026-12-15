@@ -131,6 +131,23 @@ describe("project と project_skill", () => {
       }
     }));
 
+  it("アイコンは /projects/ の下の画像だけ（外部の URL や ../ は拒否する）", () =>
+    withRollback(async (c) => {
+      const id = await insertProject(c, unique());
+      const update = `UPDATE project SET icon_path = $1 WHERE id = $2`;
+      for (const bad of [
+        "https://example.com/a.png",
+        "/projects/../secret.png",
+        "/projects/a.exe",
+      ]) {
+        await expectViolation(c, update, [bad, id], {
+          code: SqlState.checkViolation,
+          constraint: "project_icon_path_chk",
+        });
+      }
+      await c.query(update, ["/projects/my-app.svg", id]);
+    }));
+
   it("制作物で使われているスキルは削除できない", () =>
     withRollback(async (c) => {
       const skillId = await insertSkill(c, await insertCategory(c), unique());

@@ -208,6 +208,7 @@ const skillCategories = [
 }[];
 
 // 内容は各リポジトリの README とコードに基づく（数は 2026-12-07 時点）
+// アイコンは各リポジトリのものを public/projects/ に置いている（#62）
 const projects = [
   {
     slug: "fms",
@@ -243,6 +244,7 @@ const projects = [
     }>,
     url: "https://fms-iput.app",
     repoUrl: githubRepo("FMS"),
+    iconPath: "/projects/fms.svg",
     startedOn: date("2025-09-20"),
     endedOn: null,
     skills: ["Supabase", "PostgreSQL", "SQL", "React", "TypeScript"],
@@ -269,6 +271,7 @@ const projects = [
     }>,
     url: siteUrl,
     repoUrl: repositoryUrl,
+    iconPath: "/projects/my-profile.svg",
     startedOn: date("2026-01-10"),
     endedOn: null,
     skills: ["PostgreSQL", "SQL", "Prisma", "Next.js", "TypeScript"],
@@ -303,6 +306,7 @@ const projects = [
     }>,
     url: "https://chromewebstore.google.com/detail/lms-deadline-badge-assign/nbdnagfefonadciimfgglcfdnackffcp",
     repoUrl: githubRepo("lms-deadline-badge"),
+    iconPath: "/projects/lms-deadline-badge.png",
     startedOn: date("2026-12-05"),
     endedOn: null,
     skills: ["JavaScript", "Chrome Extensions"],
@@ -337,6 +341,7 @@ const projects = [
     }>,
     url: "https://chromewebstore.google.com/detail/totp-autofill-2fa-code-fi/njoidnfajmpdanoolokbadcndbknhccc",
     repoUrl: githubRepo("totp-autofill"),
+    iconPath: "/projects/totp-autofill.png",
     startedOn: date("2026-12-03"),
     endedOn: null,
     skills: ["JavaScript", "Chrome Extensions"],
@@ -371,6 +376,7 @@ const projects = [
     }>,
     url: null,
     repoUrl: githubRepo("logo-robust-phishing-target-identification"),
+    iconPath: null,
     startedOn: date("2026-12-07"),
     endedOn: null,
     skills: ["Python", "PyTorch"],
@@ -452,6 +458,24 @@ const careers = [
   },
 ] as const;
 
+// 合格・取得した資格（日付は合格発表の月。画面には年月だけを出す）
+const certifications = [
+  {
+    name: {
+      ja: { name: "応用情報技術者試験" },
+      en: { name: "Applied Information Technology Engineer Examination" },
+    },
+    acquiredOn: date("2025-07-01"),
+  },
+  {
+    name: {
+      ja: { name: "基本情報技術者試験" },
+      en: { name: "Fundamental Information Technology Engineer Examination" },
+    },
+    acquiredOn: date("2025-03-01"),
+  },
+] satisfies { name: Translated<{ name: string }>; acquiredOn: Date }[];
+
 async function main() {
   await prisma.$transaction(
     async (tx) => {
@@ -463,6 +487,7 @@ async function main() {
       await tx.highlight.deleteMany();
       await tx.socialLink.deleteMany();
       await tx.career.deleteMany();
+      await tx.certification.deleteMany();
       await tx.profile.deleteMany();
 
       // 表示する内容はすべて翻訳テーブルに入れる（元のテーブルの古いカラムは使わない。#26）
@@ -544,6 +569,12 @@ async function main() {
               }>(text),
             },
           },
+        });
+      }
+
+      for (const { name, acquiredOn } of certifications) {
+        await tx.certification.create({
+          data: { acquiredOn, translations: { create: toRows(name) } },
         });
       }
     },

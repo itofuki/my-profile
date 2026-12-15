@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   formatPeriod,
@@ -294,11 +295,29 @@ export default async function Home({ params }: Props) {
                   key={project.id}
                   className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 sm:p-5 dark:border-white/15"
                 >
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-lg font-semibold">{project.t.title}</h3>
-                    <span className="text-sm text-zinc-500">
-                      {formatPeriod(project.startedOn, project.endedOn, locale)}
-                    </span>
+                  <div className="flex items-start gap-4">
+                    {/* アイコンは見出しの飾りなので、読み上げない（alt=""） */}
+                    {project.iconPath && (
+                      <Image
+                        src={project.iconPath}
+                        alt=""
+                        width={48}
+                        height={48}
+                        className="size-12 shrink-0 rounded-xl object-contain"
+                      />
+                    )}
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-lg font-semibold">
+                        {project.t.title}
+                      </h3>
+                      <span className="text-sm text-zinc-500">
+                        {formatPeriod(
+                          project.startedOn,
+                          project.endedOn,
+                          locale,
+                        )}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-zinc-700 dark:text-zinc-300">
                     {project.t.summary}
@@ -400,7 +419,8 @@ export default async function Home({ params }: Props) {
                       key={certification.id}
                       className="flex flex-wrap items-baseline gap-x-3 rounded-lg bg-zinc-100 px-4 py-2.5 dark:bg-zinc-900"
                     >
-                      <span className="text-sm text-zinc-500">
+                      {/* 灰色の背景の上なので、zinc-500 ではコントラストが足りない */}
+                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
                         {formatYearMonth(certification.acquiredOn, locale)}
                       </span>
                       <span className="font-medium">

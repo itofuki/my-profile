@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans_JP } from "next/font/google";
 import { notFound } from "next/navigation";
 import { htmlLang, isLocale, locales } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { siteUrl } from "@/lib/site";
 import "../globals.css";
 
@@ -42,6 +43,13 @@ export default async function RootLayout({
       <body
         className={`${notoSansJp.variable} ${geistMono.variable} antialiased`}
       >
+        {/* キーボードで操作する人が、ナビを飛ばして本文へ移れるようにする。フォーカスしたときだけ見える */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+        >
+          {dictionaries[lang].nav.skipToContent}
+        </a>
         {children}
       </body>
     </html>

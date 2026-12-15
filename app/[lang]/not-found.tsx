@@ -17,7 +17,10 @@ export default function NotFound() {
   const dict = dictionaries[locale].notFound;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-16 sm:px-16">
+    <main
+      id="main"
+      className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-16 sm:px-16"
+    >
       {/* not-found では metadata を書き出せないので、React 19 の <title> で設定する */}
       <title>{`${dict.title} | ${host}`}</title>
       <p className="font-mono text-sm text-sky-700 dark:text-sky-400">404</p>

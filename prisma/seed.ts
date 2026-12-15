@@ -452,6 +452,24 @@ const careers = [
   },
 ] as const;
 
+// 合格・取得した資格（日付は合格発表の月。画面には年月だけを出す）
+const certifications = [
+  {
+    name: {
+      ja: { name: "応用情報技術者試験" },
+      en: { name: "Applied Information Technology Engineer Examination" },
+    },
+    acquiredOn: date("2025-07-01"),
+  },
+  {
+    name: {
+      ja: { name: "基本情報技術者試験" },
+      en: { name: "Fundamental Information Technology Engineer Examination" },
+    },
+    acquiredOn: date("2025-03-01"),
+  },
+] satisfies { name: Translated<{ name: string }>; acquiredOn: Date }[];
+
 async function main() {
   await prisma.$transaction(
     async (tx) => {
@@ -463,6 +481,7 @@ async function main() {
       await tx.highlight.deleteMany();
       await tx.socialLink.deleteMany();
       await tx.career.deleteMany();
+      await tx.certification.deleteMany();
       await tx.profile.deleteMany();
 
       // 表示する内容はすべて翻訳テーブルに入れる（元のテーブルの古いカラムは使わない。#26）
@@ -544,6 +563,12 @@ async function main() {
               }>(text),
             },
           },
+        });
+      }
+
+      for (const { name, acquiredOn } of certifications) {
+        await tx.certification.create({
+          data: { acquiredOn, translations: { create: toRows(name) } },
         });
       }
     },

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPeriod, isChromeWebStore, toSitePath } from "@/lib/format";
+import {
+  formatPeriod,
+  formatYearMonth,
+  isChromeWebStore,
+  toSitePath,
+} from "@/lib/format";
 import {
   defaultLocale,
   isLocale,
@@ -9,6 +14,7 @@ import {
   type Locale,
 } from "@/lib/i18n/config";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { keyFacts } from "@/lib/key-facts";
 import { getProfilePage } from "@/lib/queries/profile-page";
 import { repositoryUrl, siteUrl } from "@/lib/site";
 import { externalProps, Section } from "./_components/section";
@@ -82,8 +88,15 @@ export default async function Home({ params }: Props) {
   const dict = dictionaries[locale];
   const otherLocale: Locale = locale === "ja" ? "en" : "ja";
 
-  const { profile, highlights, links, skillCategories, projects, careers } =
-    await getProfilePage(locale);
+  const {
+    profile,
+    highlights,
+    links,
+    skillCategories,
+    projects,
+    careers,
+    certifications,
+  } = await getProfilePage(locale);
 
   if (!profile) {
     return (
@@ -92,6 +105,23 @@ export default async function Home({ params }: Props) {
       </main>
     );
   }
+
+  const facts = keyFacts({ careers, certifications, projects });
+  // 値のある要点だけを出す
+  const factItems = [
+    facts.graduation && {
+      label: dict.facts.graduation,
+      value: formatYearMonth(facts.graduation, locale),
+    },
+    facts.latestCertification && {
+      label: dict.facts.certification,
+      value: facts.latestCertification,
+    },
+    facts.publishedProjects > 0 && {
+      label: dict.facts.published,
+      value: dict.facts.publishedCount(facts.publishedProjects),
+    },
+  ].filter((item) => !!item);
 
   return (
     <div className="flex min-h-screen justify-center bg-zinc-50 dark:bg-black">
@@ -116,6 +146,22 @@ export default async function Home({ params }: Props) {
           </h1>
           {profile.location && (
             <p className="text-sm text-zinc-500">{profile.location}</p>
+          )}
+          {/* 要点：強みのカードを読む前に、卒業年・資格・制作物がわかるようにする */}
+          {factItems.length > 0 && (
+            <dl className="grid gap-3 sm:grid-cols-3">
+              {factItems.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="flex flex-col gap-1 rounded-lg bg-zinc-100 px-4 py-3 dark:bg-zinc-900"
+                >
+                  <dt className="text-xs text-zinc-600 dark:text-zinc-400">
+                    {label}
+                  </dt>
+                  <dd className="text-sm font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
           <nav className="flex flex-wrap gap-3 text-sm font-medium">
             {/* 最初に強みの全体を見てもらい、DB 設計はその根拠の 1 つとして続ける */}
@@ -265,30 +311,62 @@ export default async function Home({ params }: Props) {
           </Section>
         )}
 
-        {careers.length > 0 && (
+        {(careers.length > 0 || certifications.length > 0) && (
           <Section id="career" title={dict.sections.career}>
-            <ol className="flex flex-col gap-4 border-l border-black/10 pl-6 dark:border-white/15">
-              {careers.map((career) => (
-                <li key={career.id} className="flex flex-col gap-1">
-                  <span className="text-sm text-zinc-500">
-                    {formatPeriod(career.startDate, career.endDate, locale)}
-                    {dict.period.kindSeparator}
-                    {dict.careerKind[career.kind]}
-                  </span>
-                  <span className="font-medium">
-                    {career.t.organization}
-                    <span className="ml-2 font-normal text-zinc-600 dark:text-zinc-400">
-                      {career.t.title}
-                    </span>
-                  </span>
-                  {career.t.description && (
-                    <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                      {career.t.description}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
+            {careers.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <h3 className="text-sm font-medium text-zinc-500">
+                  {dict.career.history}
+                </h3>
+                <ol className="flex flex-col gap-4 border-l border-black/10 pl-6 dark:border-white/15">
+                  {careers.map((career) => (
+                    <li key={career.id} className="flex flex-col gap-1">
+                      <span className="text-sm text-zinc-500">
+                        {formatPeriod(career.startDate, career.endDate, locale)}
+                        {dict.period.kindSeparator}
+                        {dict.careerKind[career.kind]}
+                      </span>
+                      <span className="font-medium">
+                        {career.t.organization}
+                        <span className="ml-2 font-normal text-zinc-600 dark:text-zinc-400">
+                          {career.t.title}
+                        </span>
+                      </span>
+                      {career.t.description && (
+                        <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                          {career.t.description}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {certifications.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <h3 className="text-sm font-medium text-zinc-500">
+                  {dict.career.certifications}
+                </h3>
+                <ul className="flex flex-col gap-2">
+                  {certifications.map((certification) => (
+                    <li
+                      key={certification.id}
+                      className="flex flex-wrap items-baseline gap-x-3"
+                    >
+                      <span className="text-sm text-zinc-500">
+                        {formatYearMonth(certification.acquiredOn, locale)}
+                      </span>
+                      <span className="font-medium">
+                        {certification.t.name}
+                      </span>
+                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                        {dict.career.passed}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </Section>
         )}
 

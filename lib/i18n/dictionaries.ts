@@ -17,7 +17,19 @@ const ja = {
     about: "自己紹介",
     skills: "スキル",
     projects: "制作物",
-    career: "経歴",
+    career: "経歴・資格",
+  },
+  // 最初の画面に出す要点
+  facts: {
+    graduation: "卒業見込み",
+    certification: "資格",
+    published: "公開中の制作物",
+    publishedCount: (n: number) => `${n} 件`,
+  },
+  career: {
+    history: "経歴",
+    certifications: "資格",
+    passed: "合格",
   },
   project: {
     site: "サイト",
@@ -126,7 +138,18 @@ const en: Dictionary = {
     about: "About",
     skills: "Skills",
     projects: "Projects",
-    career: "Career",
+    career: "Career & certifications",
+  },
+  facts: {
+    graduation: "Expected graduation",
+    certification: "Certification",
+    published: "Live projects",
+    publishedCount: (n: number) => (n === 1 ? "1 project" : `${n} projects`),
+  },
+  career: {
+    history: "Career",
+    certifications: "Certifications",
+    passed: "Passed",
   },
   project: {
     site: "Website",

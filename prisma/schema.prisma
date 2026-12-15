@@ -147,6 +147,19 @@ model Career {
   @@map("career")
 }
 
+/// 資格（合格・取得したものだけ）。名前は翻訳テーブルに持つ。
+model Certification {
+  id           Int                        @id @default(autoincrement())
+  /// 合格・取得した日。画面には年月だけを出す
+  acquiredOn   DateTime                   @map("acquired_on") @db.Date
+  translations CertificationTranslation[]
+  createdAt    DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([acquiredOn(sort: Desc)])
+  @@map("certification")
+}
+
 // ---------------------------------------------------------------------
 // 多言語対応（#26）
 //
@@ -236,4 +249,19 @@ model CareerTranslation {
 
   @@id([careerId, locale])
   @@map("career_translation")
+}
+
+/// CHECK: name は空白だけにできない
+/// UNIQUE (locale, name): 同じ言語の中で資格の名前は重複しない
+model CertificationTranslation {
+  certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+  certificationId Int           @map("certification_id")
+  locale          Locale
+  name            String
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([certificationId, locale])
+  @@unique([locale, name])
+  @@map("certification_translation")
 }

@@ -63,6 +63,14 @@ export const tableNotes: Record<string, Text> = {
     ja: "学歴・職歴の言語ごとの組織名・肩書き・説明。",
     en: "Per-language organization, title and description of a career entry.",
   },
+  certification: {
+    ja: "合格・取得した資格。取得日は DATE で持ち、画面には年月だけを出す。新しい順に並べるので、取得日に降順のインデックスを付けている。",
+    en: "Certifications that have been passed or earned. The date is a DATE and only the year and month are shown. A descending index on it serves the newest-first order.",
+  },
+  certification_translation: {
+    ja: "資格の言語ごとの名前。同じ言語の中では名前が重複しない。",
+    en: "Per-language certification names, unique within each language.",
+  },
 };
 
 /** 設計判断の説明。段落の配列 */
@@ -189,5 +197,9 @@ export const migrationNotes: Record<string, Text> = {
   "20261207060840_drop_columns_moved_to_translations": {
     ja: "contract の 2 段階目。古いカラムを削除した。前の段階が本番に出ているので、デプロイ中も参照するコードがない。",
     en: "Contract step 2: dropped the old columns. With the previous step live, no running code refers to them during deployment.",
+  },
+  "20261215043234_add_certification": {
+    ja: "資格のテーブルと翻訳テーブルを追加。最初から翻訳テーブルの形で作ったので、expand / contract は不要だった。",
+    en: "Added the certification table and its translation table. Built in the translation-table shape from the start, so no expand/contract was needed.",
   },
 };

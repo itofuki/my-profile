@@ -92,12 +92,15 @@ model Skill {
 
 /// 制作物。
 /// CHECK: ended_on >= started_on（ended_on が NULL なら進行中）
+/// CHECK: icon_path は /projects/ の下の画像のパス
 model Project {
   id           Int                  @id @default(autoincrement())
   slug         String               @unique
   translations ProjectTranslation[]
   url          String?
   repoUrl      String?              @map("repo_url")
+  /// カードに出すアイコン（public/ の中のパス）。CHECK: /projects/ の下の png・svg・webp だけ
+  iconPath     String?              @map("icon_path")
   startedOn    DateTime             @map("started_on") @db.Date
   endedOn      DateTime?            @map("ended_on") @db.Date
   sortOrder    Int                  @default(0) @map("sort_order")

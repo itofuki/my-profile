@@ -44,8 +44,8 @@ export const tableNotes: Record<string, Text> = {
     en: "Skills. Names are proper nouns, so they are not translated. A unique index on lower(name) prevents duplicates that differ only in case.",
   },
   project: {
-    ja: "制作物。slug は URL に使うので形式を制約し、期間は開始日より前に終わらないように制約している。",
-    en: "Projects. The slug is used in URLs, so its format is constrained; the period cannot end before it starts.",
+    ja: "制作物。slug は URL に使うので形式を制約し、期間は開始日より前に終わらないように制約している。アイコンのパスは、このサイトの /projects/ の下の画像だけを入れられる。",
+    en: "Projects. The slug is used in URLs, so its format is constrained; the period cannot end before it starts. The icon path may only point to an image under this site's /projects/.",
   },
   project_translation: {
     ja: "制作物の言語ごとのタイトルと説明。",
@@ -62,6 +62,14 @@ export const tableNotes: Record<string, Text> = {
   career_translation: {
     ja: "学歴・職歴の言語ごとの組織名・肩書き・説明。",
     en: "Per-language organization, title and description of a career entry.",
+  },
+  certification: {
+    ja: "合格・取得した資格。取得日は DATE で持ち、画面には年月だけを出す。新しい順に並べるので、取得日に降順のインデックスを付けている。",
+    en: "Certifications that have been passed or earned. The date is a DATE and only the year and month are shown. A descending index on it serves the newest-first order.",
+  },
+  certification_translation: {
+    ja: "資格の言語ごとの名前。同じ言語の中では名前が重複しない。",
+    en: "Per-language certification names, unique within each language.",
   },
 };
 
@@ -189,5 +197,13 @@ export const migrationNotes: Record<string, Text> = {
   "20261207060840_drop_columns_moved_to_translations": {
     ja: "contract の 2 段階目。古いカラムを削除した。前の段階が本番に出ているので、デプロイ中も参照するコードがない。",
     en: "Contract step 2: dropped the old columns. With the previous step live, no running code refers to them during deployment.",
+  },
+  "20261215043234_add_certification": {
+    ja: "資格のテーブルと翻訳テーブルを追加。最初から翻訳テーブルの形で作ったので、expand / contract は不要だった。",
+    en: "Added the certification table and its translation table. Built in the translation-table shape from the start, so no expand/contract was needed.",
+  },
+  "20261215043920_add_project_icon": {
+    ja: "制作物にアイコンのパスを追加。外部の URL や ../ を含むパスを入れられないよう、CHECK 制約で /projects/ の下の画像に限った。NULL を許すので、既存の行はそのまま使える。",
+    en: "Added an icon path to projects. A CHECK constraint limits it to images under /projects/, rejecting external URLs and paths with ../. It is nullable, so existing rows stay valid.",
   },
 };

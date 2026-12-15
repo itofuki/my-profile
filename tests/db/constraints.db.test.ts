@@ -131,6 +131,23 @@ describe("project と project_skill", () => {
       }
     }));
 
+  it("アイコンは /projects/ の下の画像だけ（外部の URL や ../ は拒否する）", () =>
+    withRollback(async (c) => {
+      const id = await insertProject(c, unique());
+      const update = `UPDATE project SET icon_path = $1 WHERE id = $2`;
+      for (const bad of [
+        "https://example.com/a.png",
+        "/projects/../secret.png",
+        "/projects/a.exe",
+      ]) {
+        await expectViolation(c, update, [bad, id], {
+          code: SqlState.checkViolation,
+          constraint: "project_icon_path_chk",
+        });
+      }
+      await c.query(update, ["/projects/my-app.svg", id]);
+    }));
+
   it("制作物で使われているスキルは削除できない", () =>
     withRollback(async (c) => {
       const skillId = await insertSkill(c, await insertCategory(c), unique());
@@ -357,5 +374,46 @@ describe("翻訳テーブル（*_translation）", () => {
         constraint: "skill_category_translation_locale_name_key",
       });
       await c.query(insert, [b, "en", name]);
+    }));
+});
+
+describe("certification", () => {
+  const insertCertification = async (c: Client) =>
+    (
+      await c.query<{ id: number }>(
+        `INSERT INTO certification (acquired_on) VALUES ('2025-07-01') RETURNING id`,
+      )
+    ).rows[0].id;
+  const insertName = `INSERT INTO certification_translation (certification_id, locale, name) VALUES ($1, $2, $3)`;
+
+  it("取得日のない資格は拒否する（NOT NULL）", () =>
+    withRollback(async (c) => {
+      await expectViolation(
+        c,
+        `INSERT INTO certification (acquired_on) VALUES (NULL)`,
+        [],
+        { code: SqlState.notNullViolation },
+      );
+    }));
+
+  it("空白だけの名前は拒否する", () =>
+    withRollback(async (c) => {
+      const id = await insertCertification(c);
+      await expectViolation(c, insertName, [id, "ja", " "], {
+        code: SqlState.checkViolation,
+        constraint: "certification_translation_name_not_blank_chk",
+      });
+    }));
+
+  it("同じ言語の中で名前は重複できない", () =>
+    withRollback(async (c) => {
+      const a = await insertCertification(c);
+      const b = await insertCertification(c);
+      const name = unique();
+      await c.query(insertName, [a, "ja", name]);
+      await expectViolation(c, insertName, [b, "ja", name], {
+        code: SqlState.uniqueViolation,
+        constraint: "certification_translation_locale_name_key",
+      });
     }));
 });

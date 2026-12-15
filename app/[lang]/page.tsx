@@ -123,9 +123,43 @@ export default async function Home({ params }: Props) {
     },
   ].filter((item) => !!item);
 
+  // セクションの並び（ページ内の目次もこの順）。
+  // 読む人が知りたい順に、人となり → 強み → その根拠（制作物・経歴・資格）→ スキルの一覧とする
+  const sections = [
+    { id: "about", title: dict.sections.about, show: true },
+    {
+      id: "strengths",
+      title: dict.sections.strengths,
+      show: highlights.length > 0,
+    },
+    {
+      id: "projects",
+      title: dict.sections.projects,
+      show: projects.length > 0,
+    },
+    {
+      id: "career",
+      title: dict.sections.career,
+      show: careers.length > 0 || certifications.length > 0,
+    },
+    {
+      id: "skills",
+      title: dict.sections.skills,
+      show: skillCategories.length > 0,
+    },
+  ].filter((section) => section.show);
+
+  const pillClass =
+    "rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10";
+  const smallPillClass =
+    "rounded-full border border-black/10 px-3 py-1 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10";
+
   return (
     <div className="flex min-h-screen justify-center bg-zinc-50 dark:bg-black">
-      <main className="flex w-full max-w-3xl flex-col gap-16 bg-white px-6 py-16 sm:px-16 sm:py-20 dark:bg-black">
+      <main
+        id="main"
+        className="flex w-full max-w-3xl flex-col gap-16 bg-white px-6 py-16 sm:px-16 sm:py-20 dark:bg-black"
+      >
         {/* 最初の画面：誰で、何が強みかを一目で伝える */}
         <header className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
@@ -149,11 +183,11 @@ export default async function Home({ params }: Props) {
           )}
           {/* 要点：強みのカードを読む前に、卒業年・資格・制作物がわかるようにする */}
           {factItems.length > 0 && (
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid gap-2 sm:grid-cols-3 sm:gap-3">
               {factItems.map(({ label, value }) => (
                 <div
                   key={label}
-                  className="flex flex-col gap-1 rounded-lg bg-zinc-100 px-4 py-3 dark:bg-zinc-900"
+                  className="flex flex-col gap-0.5 rounded-lg bg-zinc-100 px-4 py-2.5 sm:gap-1 sm:py-3 dark:bg-zinc-900"
                 >
                   <dt className="text-xs text-zinc-600 dark:text-zinc-400">
                     {label}
@@ -163,7 +197,10 @@ export default async function Home({ params }: Props) {
               ))}
             </dl>
           )}
-          <nav className="flex flex-wrap gap-3 text-sm font-medium">
+          <nav
+            aria-label={dict.nav.linksLabel}
+            className="flex flex-wrap gap-3 text-sm font-medium"
+          >
             {/* 最初に強みの全体を見てもらい、DB 設計はその根拠の 1 つとして続ける */}
             {highlights.length > 0 && (
               <a
@@ -173,17 +210,14 @@ export default async function Home({ params }: Props) {
                 {dict.nav.strengths} ↓
               </a>
             )}
-            <a
-              href={localePath(locale, "/db")}
-              className="rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
-            >
+            <a href={localePath(locale, "/db")} className={pillClass}>
               {dict.nav.dbDesign}
             </a>
             {links.map((link) => (
               <a
                 key={link.id}
                 href={link.url}
-                className="rounded-full border border-black/10 px-5 py-2.5 transition-colors hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+                className={pillClass}
                 {...externalProps(link.url)}
               >
                 {link.label}
@@ -192,13 +226,46 @@ export default async function Home({ params }: Props) {
           </nav>
         </header>
 
+        {/*
+          ページ内の目次。スクロールしても上に残る。
+          スマホでは横に並べきれないので、折り返さずに横へスクロールさせる。
+        */}
+        <nav
+          aria-label={dict.nav.tocLabel}
+          className="sticky top-0 z-10 -mx-6 -my-8 border-b border-black/10 bg-white/90 px-6 backdrop-blur sm:-mx-16 sm:px-16 dark:border-white/15 dark:bg-black/85"
+        >
+          <ul className="flex gap-1 overflow-x-auto py-2 text-sm whitespace-nowrap">
+            {sections.map(({ id, title }) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className="block rounded-md px-3 py-1.5 text-zinc-600 transition-colors hover:bg-black/5 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <Section id="about" title={dict.sections.about}>
+          {/* 空行で区切った段落を、それぞれ <p> にする（空行のままだと段落の間が空きすぎる） */}
+          <div className="flex flex-col gap-4 leading-8 text-zinc-700 dark:text-zinc-300">
+            {profile.summary.split(/\n\s*\n/).map((paragraph, i) => (
+              <p key={i} className="whitespace-pre-line">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </Section>
+
         {highlights.length > 0 && (
           <Section id="strengths" title={dict.sections.strengths}>
             <ul className="grid gap-4">
               {highlights.map(({ id, t }) => (
                 <li
                   key={id}
-                  className="flex flex-col gap-2 rounded-xl border border-black/10 p-5 dark:border-white/15"
+                  className="flex flex-col gap-2 rounded-xl border border-l-4 border-black/10 border-l-sky-700 p-4 sm:p-5 dark:border-white/15 dark:border-l-sky-400"
                 >
                   <h3 className="font-semibold">{t.title}</h3>
                   <p className="text-sm leading-7 text-zinc-700 dark:text-zinc-300">
@@ -219,45 +286,15 @@ export default async function Home({ params }: Props) {
           </Section>
         )}
 
-        <Section id="about" title={dict.sections.about}>
-          <p className="leading-8 whitespace-pre-line text-zinc-700 dark:text-zinc-300">
-            {profile.summary}
-          </p>
-        </Section>
-
-        {skillCategories.length > 0 && (
-          <Section id="skills" title={dict.sections.skills}>
-            <div className="flex flex-col gap-5">
-              {skillCategories.map((category) => (
-                <div key={category.id} className="flex flex-col gap-2">
-                  <h3 className="text-sm font-medium text-zinc-500">
-                    {category.t.name}
-                  </h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {category.skills.map((skill) => (
-                      <li
-                        key={skill.id}
-                        className="rounded-full border border-black/10 px-3 py-1 text-sm dark:border-white/15"
-                      >
-                        {skill.name}
-                        <span className="ml-2 text-xs text-zinc-500">
-                          {dict.skillLevel[skill.level]}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Section>
-        )}
-
         {projects.length > 0 && (
           <Section id="projects" title={dict.sections.projects}>
-            <ul className="flex flex-col gap-6">
+            <ul className="flex flex-col gap-4">
               {projects.map((project) => (
-                <li key={project.id} className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <li
+                  key={project.id}
+                  className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 sm:p-5 dark:border-white/15"
+                >
+                  <div className="flex flex-col gap-1">
                     <h3 className="text-lg font-semibold">{project.t.title}</h3>
                     <span className="text-sm text-zinc-500">
                       {formatPeriod(project.startedOn, project.endedOn, locale)}
@@ -283,28 +320,30 @@ export default async function Home({ params }: Props) {
                       ))}
                     </ul>
                   )}
-                  <div className="flex gap-4 text-sm">
-                    {project.url && (
-                      <a
-                        href={project.url}
-                        className="py-1 underline underline-offset-4"
-                        {...externalProps(project.url)}
-                      >
-                        {isChromeWebStore(project.url)
-                          ? dict.project.chromeWebStore
-                          : dict.project.site}
-                      </a>
-                    )}
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        className="py-1 underline underline-offset-4"
-                        {...externalProps(project.repoUrl)}
-                      >
-                        {dict.project.repository}
-                      </a>
-                    )}
-                  </div>
+                  {(project.url || project.repoUrl) && (
+                    <div className="flex flex-wrap gap-2 text-sm">
+                      {project.url && (
+                        <a
+                          href={toSitePath(project.url)}
+                          className={smallPillClass}
+                          {...externalProps(project.url)}
+                        >
+                          {isChromeWebStore(project.url)
+                            ? dict.project.chromeWebStore
+                            : dict.project.site}
+                        </a>
+                      )}
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          className={smallPillClass}
+                          {...externalProps(project.repoUrl)}
+                        >
+                          {dict.project.repository}
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -318,9 +357,17 @@ export default async function Home({ params }: Props) {
                 <h3 className="text-sm font-medium text-zinc-500">
                   {dict.career.history}
                 </h3>
-                <ol className="flex flex-col gap-4 border-l border-black/10 pl-6 dark:border-white/15">
+                {/* 縦の線と点で時系列を表す */}
+                <ol className="ml-1 flex flex-col gap-6 border-l-2 border-black/10 pl-6 dark:border-white/15">
                   {careers.map((career) => (
-                    <li key={career.id} className="flex flex-col gap-1">
+                    <li
+                      key={career.id}
+                      className="relative flex flex-col gap-1"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 -left-[31px] size-3 rounded-full border-2 border-white bg-sky-700 dark:border-black dark:bg-sky-400"
+                      />
                       <span className="text-sm text-zinc-500">
                         {formatPeriod(career.startDate, career.endDate, locale)}
                         {dict.period.kindSeparator}
@@ -328,12 +375,12 @@ export default async function Home({ params }: Props) {
                       </span>
                       <span className="font-medium">
                         {career.t.organization}
-                        <span className="ml-2 font-normal text-zinc-600 dark:text-zinc-400">
-                          {career.t.title}
-                        </span>
+                      </span>
+                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                        {career.t.title}
                       </span>
                       {career.t.description && (
-                        <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                        <p className="mt-1 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
                           {career.t.description}
                         </p>
                       )}
@@ -351,7 +398,7 @@ export default async function Home({ params }: Props) {
                   {certifications.map((certification) => (
                     <li
                       key={certification.id}
-                      className="flex flex-wrap items-baseline gap-x-3"
+                      className="flex flex-wrap items-baseline gap-x-3 rounded-lg bg-zinc-100 px-4 py-2.5 dark:bg-zinc-900"
                     >
                       <span className="text-sm text-zinc-500">
                         {formatYearMonth(certification.acquiredOn, locale)}
@@ -367,6 +414,33 @@ export default async function Home({ params }: Props) {
                 </ul>
               </div>
             )}
+          </Section>
+        )}
+
+        {skillCategories.length > 0 && (
+          <Section id="skills" title={dict.sections.skills}>
+            <div className="flex flex-col gap-5">
+              {skillCategories.map((category) => (
+                <div key={category.id} className="flex flex-col gap-2">
+                  <h3 className="text-sm font-medium text-zinc-500">
+                    {category.t.name}
+                  </h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {category.skills.map((skill) => (
+                      <li
+                        key={skill.id}
+                        className="rounded-full border border-black/10 px-3 py-1 text-sm dark:border-white/15"
+                      >
+                        {skill.name}
+                        <span className="ml-2 text-xs text-zinc-500">
+                          {dict.skillLevel[skill.level]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </Section>
         )}
 

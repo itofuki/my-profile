@@ -97,7 +97,10 @@ export default async function DbDesignPage({ params }: Props) {
 
   return (
     <div className="flex min-h-screen justify-center bg-zinc-50 dark:bg-black">
-      <main className="flex w-full max-w-5xl flex-col gap-16 bg-white px-6 py-16 sm:px-16 sm:py-20 dark:bg-black">
+      <main
+        id="main"
+        className="flex w-full max-w-5xl flex-col gap-16 bg-white px-6 py-16 sm:px-16 sm:py-20 dark:bg-black"
+      >
         <header className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4 text-sm">
             <a

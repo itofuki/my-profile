@@ -11,6 +11,9 @@ const ja = {
     strengths: "強みを見る",
     dbDesign: "DB 設計を見る",
     switchLanguage: "English",
+    linksLabel: "主なリンク",
+    tocLabel: "ページ内の目次",
+    skipToContent: "本文へ移動",
   },
   sections: {
     strengths: "強み",
@@ -132,6 +135,9 @@ const en: Dictionary = {
     strengths: "See my strengths",
     dbDesign: "See the database design",
     switchLanguage: "日本語",
+    linksLabel: "Main links",
+    tocLabel: "On this page",
+    skipToContent: "Skip to content",
   },
   sections: {
     strengths: "Strengths",

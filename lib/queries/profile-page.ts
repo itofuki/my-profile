@@ -63,6 +63,10 @@ export const getProfilePage = cache(async (locale: Locale) => {
     }),
     prisma.project.findMany({
       orderBy: [{ sortOrder: "asc" }, { startedOn: "desc" }],
+      // expand の間は、追加したばかりのカラムを読まない（#62）。
+      // プレビューは本番 DB を共有していてマイグレーションを実行しないので、
+      // 本番に出るまでは icon_path がなく、読むとビルドが失敗する。画面で使う PR で外す。
+      omit: { iconPath: true },
       include: {
         translations,
         // スキルの一覧と同じ順（分類の順 → 分類の中の順）で並べる
